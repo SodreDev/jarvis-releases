@@ -54,6 +54,8 @@ required-version = ">=0.5"
 line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
+# docs/ é histórico de decisões (com sondas descartáveis dos estudos), não código do produto.
+extend-exclude = ["docs"]
 
 [tool.ruff.lint]
 select = [
