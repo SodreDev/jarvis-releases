@@ -121,7 +121,7 @@ pôr o `AGENTS.md` com o mesmo texto.
 5.x) é Apache-2.0 e completo, mas a API do lado cliente é um construtor com escopo
 (`Client.v1().connect_with(agente, async |cx| …)`), roda sobre `async-process`/`blocking` em vez de
 tokio, e está no meio da migração para o protocolo v2. O que a fatia 1 usa são sete mensagens; um
-cliente de ~400 linhas sobre tokio dá controle direto do processo (grupo de processos, reinício,
+cliente de ~600 linhas sobre tokio (`crates/cerebro/src/acp.rs`, sem os testes) dá controle direto do processo (grupo de processos, reinício,
 prazo do cancelamento) e não prende o app à migração. Se o v2 estabilizar, trocar o transporte pelo
 SDK é local ao `crates/cerebro/src/acp.rs`.
 
