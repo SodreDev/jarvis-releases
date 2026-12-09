@@ -24,15 +24,25 @@ Do contrato de capacidade (SPEC §4) e dos princípios P1, P2, P6 e P12:
 8. **Nenhum número inventado.** Medição entra no repositório com hardware, `n`, 3 execuções,
    mediana e p95. Estimativa vai marcada como **[SUPOSIÇÃO]** e com o teste que a confirma.
 9. **Licença é requisito** (ADR-0011): dependência ou modelo com cláusula não comercial ou
-   "research only" não entra. A porta de licença roda no CI.
+   "research only" não entra. (A porta de licença automática era da base antiga; hoje a conferência é na revisão.)
 10. **Portável desde o primeiro commit** (P11): o que não roda em Linux **e** Windows não fecha
     tarefa. Caminho com `pathlib`, nada de dependência de X11 ou de systemd no caminho crítico.
 
 ## Antes de abrir o patch
 
+Os comandos do CI (`.github/workflows/ci.yml`); todos precisam passar:
+
 ```bash
-uv run --frozen python tools/verificar.py
+uv sync --frozen --group dev --group memoria
+uv run --frozen ruff format --check .
+uv run --frozen ruff check .
+uv run --frozen mypy
+uv run --frozen pytest
+node --test tests/unit/navegador/*.test.mjs tests/unit/social/*.test.mjs
 ```
 
-Precisa passar nos dois sistemas. Commit pequeno, um assunto por commit, mensagem em português
-com o cartão no assunto (ex.: `F0-02: ...`) e o aceite do cartão colado no corpo.
+O CI roda só em Linux (o host nativo usa socket Unix). Commit pequeno, um assunto por commit,
+mensagem em português com o assunto no começo (ex.: `docs(estudos): ...`).
+
+A base antiga (`tools/verificar.py`, cartões `F0-xx`) saiu da árvore; o que ela fazia está no
+histórico do README (commit `a1ef225`).

@@ -19,9 +19,9 @@ from jarvis.posix import soquete_unix
 
 
 @pytest.fixture
-def pasta(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """A pasta dos sockets do host (caminho curto: socket Unix tem teto de ~100 caracteres)."""
-    alvo = tmp_path_factory.mktemp("e") / "jarvis" / "navegador"
+def pasta(pasta_curta: Path) -> Path:
+    """A pasta dos sockets do host (caminho curto: socket Unix tem teto de ~108 bytes)."""
+    alvo = pasta_curta / "jarvis" / "navegador"
     alvo.mkdir(parents=True, mode=0o700)
     alvo.chmod(0o700)
     return alvo

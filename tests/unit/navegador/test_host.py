@@ -102,8 +102,9 @@ class Navegador:
 
 
 @pytest.fixture
-def curto(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    return tmp_path_factory.mktemp("n")  # caminho de socket Unix tem teto de ~100 caracteres
+def curto(pasta_curta: Path) -> Path:
+    # socket Unix tem teto de ~108 bytes: não pode ficar sob o basetemp do pytest
+    return pasta_curta
 
 
 @pytest.fixture
