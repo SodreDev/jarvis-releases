@@ -33,7 +33,7 @@ projeto está marcado **[DOC]**; o que não deu para confirmar está em **NÃO V
    corpo nem falha**, resultado de `eval` com 10 000 caracteres, rolagem ±2 000 px por chamada, 15 s
    para carregar. Em página com mais de 80 botões/links o alvo por texto **some em silêncio**
    (`content.js:476,526,577,593`).
-5. **Proposta** (seção 4): ~28 ferramentas MCP; toda resposta leva um objeto `pagina` com `url`,
+5. **Proposta** (seção 4): 31 ferramentas MCP (contadas no §4.3); toda resposta leva um objeto `pagina` com `url`,
    `titulo` (nulo quando não há `<title>`, **nunca** a URL), `status`, `url_pendente`, `frame_id`; refs
    baseados em `backendNodeId` do CDP; console e rede gravados **desde o anexo**, com cursor e sem
    teto; diálogos tratados; `esperar` de verdade. A extensão passa a ser **CDP-primeiro** com o
@@ -49,9 +49,10 @@ projeto está marcado **[DOC]**; o que não deu para confirmar está em **NÃO V
   próprio Playwright com perfil temporário isolado** (`--headless --isolated`), nunca o Brave do dono.
   **Essas flags isolam o perfil; elas NÃO cortam a rede.** Nas rodadas que geraram as saídas de
   `saidas/` a máquina tinha rede e o tráfego não foi medido. Dois pontos do chrome-devtools-mcp: ele
-  coleta estatísticas de uso por padrão (desliguei com `--no-usage-statistics`) e checa atualização
-  (**não** desliguei nessas rodadas; `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1` desliga, e o `client.mjs`
-  agora o define); a CrUX só é consultada em *traces* de desempenho, que não usei. O isolamento de
+  coleta estatísticas de uso por padrão e checa atualização. As saídas guardadas **não registram** a
+  linha de comando das rodadas originais: se `--no-usage-statistics` foi usado nelas é **NÃO VERIFICADO**
+  (a reprodução do §6 o usa); a variável `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1` não estava no
+  `client.mjs` do commit 76dcfa1 (confirmável no histórico) e passou a estar nele; a CrUX só é consultada em *traces* de desempenho, que não usei. O isolamento de
   rede só passou a ser **provado** na reprodução do §6, feita num *namespace* de rede com só o
   loopback (`unshare -rn`; `curl https://registry.npmjs.org` falha com exit 7 lá dentro), com o mesmo
   resultado. As ferramentas foram listadas por `tools/list` (esquema JSON real) e chamadas só em
@@ -222,7 +223,7 @@ só 3 ferramentas. `--autoConnect` conecta ao Chrome do usuário (≥144) pelo d
 | **shadow DOM** | **aberto: aparece; fechado: NÃO aparece** (o botão do shadow fechado sumiu do snapshot; `e28` pulado) | **aberto e fechado aparecem** (`uid=1_35 button "Botão no shadow FECHADO"`) | NÃO VERIFICADO |
 | **abas** | `browser_tabs list` → `- 0: (current) [<título>](<url>)`; título e URL atualizam ao vivo (SPA: URL `/rota-spa`, título `SPA mudou o título`, depois `Título tardio`). Popup/`_blank` abre aba nova **sem trocar a atual**; a resposta ganha `### Open tabs` | `list_pages` + bloco `## Opened pages` na resposta do clique que abriu a aba | `tabs_context_mcp` |
 | **console** | `browser_console_messages level=info` → `[LOG] LOG-clique @ url:15`, `[WARNING]`, `[ERROR]`, e a exceção assíncrona com pilha; resumo `Console: 3 errors, 1 warnings` em toda resposta; entradas novas viram arquivo `.log#L3-L7` | `list_console_messages` com `msgid=`, tipo `[issue]`, `[verbose]`, `[error] Uncaught Error: exc-assincrona`; `includeStackTraces:true` dá `at onclick (index.html:15:175)` e a cadeia `--- setTimeout ---`; erros novos aparecem **no próprio retorno da ação** (`## Console errors during this call`) | `read_console_messages` com `pattern` |
-| **rede** | `browser_network_requests` → lista numerada `4. [GET] url => [200] OK` (a numeração conta as estáticas ocultas); `browser_network_request index part` dá cabeçalhos/corpo | `list_network_requests` → `reqid=5 GET url [200]`; `get_network_request reqid` dá **cabeçalhos de pedido e resposta e o corpo** (`{"ok":true,"valor":42}`); retém só as últimas **3 navegações** (`--maxNavigationSaved`, até 25) | `read_network_requests` (sem corpo, `REDACTED`) |
+| **rede** | `browser_network_requests` → lista numerada `4. [GET] url => [200] OK` (a numeração conta as estáticas ocultas); `browser_network_request index part` dá cabeçalhos/corpo | `list_network_requests` → `reqid=5 GET url [200]`; `get_network_request reqid` dá **cabeçalhos de pedido e resposta e o corpo** (`{"ok":true,"valor":42}`); retém só as últimas **3 navegações** (`--maxNavigationSaved`, até 25) | `read_network_requests` (esquema: `urlPattern`, `limit`, `clear`; auth `REDACTED`; se traz corpo/cabeçalhos: **NÃO VERIFICADO**, o esquema não tem parâmetro para isso) |
 | **diálogo** | o `alert` vira `### Modal state` na resposta do clique; `browser_snapshot` **recusou** (`does not handle the modal state`) até `browser_handle_dialog {accept, promptText}` | idem: `The element was clicked and it opened a dialog.` + bloco `# Open dialog` em **toda** resposta seguinte; `handle_dialog` sem diálogo → `No open dialog found` | trava; usuário dispensa à mão (doc) |
 | **esperar** | `browser_wait_for {text, textGone, time ≤30 s}` → `Waited for pronto-tardio` + `Page Title` já atualizado | `wait_for {text[] (qualquer), timeout, visible}`; o texto casa nome acessível **ou** texto do DOM, com distinção de maiúsculas | `computer wait ≤10 s` |
 | **screenshot** | arquivo + link; `fullPage`, `target`, `type`, `scale css\|device` | `format`, `quality`, `uid`, `fullPage`, `filePath` | `computer screenshot`, `zoom`, `save_to_disk` |
@@ -403,14 +404,14 @@ Arquivos: `background.js` (1 665 linhas), `content.js` (669), `indicador.js` (17
 | 3 | `background.js:486-502` `conferido` | `aba: resumoDaAba(await tabs.get(tabId))` **e** `pagina: {url, titulo}` do content script, ao mesmo tempo | são **duas fontes** do mesmo par: `aba.url/titulo` (preenchimento do navegador) e `pagina.url/titulo` (`location.href`/`document.title`, `content.js:438-439,467-468,633`). Divergem sempre que a página não tem título ou o título muda depois (SPA: provado `url` antes do `title`). O consumidor escolhe uma ao acaso |
 | 4 | `background.js:416-427` `vigiarNavegacao.ouvir` | só olha `mudanca.status` e `mudanca.url` (e só `https?:`) | **ignora `mudanca.title`**: o instante em que o título real chega nem é observado, então não há "espere o título" nem como saber se ele já assentou |
 | 5 | `background.js:457-468` `estadoDaPagina` | tenta 8 × 250 ms pedir `estado` ao content script; se não responde, `pagina: null` | página de erro, `about:`, PDF, aba `file:` e qualquer página onde o content script não roda dão `pagina: null` — e só sobra `aba.titulo` (o preenchimento). Não há `document.title` obtido por `scripting`/CDP como segunda via |
-| 6 | `content.js:633` `estado` e `content.js:467-468` `leitura` | `document.title` é lido uma vez, no `document_idle` | num SPA o título muda depois da URL; o par devolvido pode ter o título da rota anterior |
-| 7 | `background.js:1074-1076` `tabs.active` | devolve `aba` (resumo) **e** `pagina` (`ler`) juntos | idem 3 |
+| 6 | `content.js:633` `estado` e `content.js:467-468` `leitura` | `document.title` é lido **a cada chamada**, no instante dela (`content.js:468` em `leitura`, `:633` em `estado`); não há observação de mudança | num SPA a URL muda antes do título (provado, 1.6): uma leitura nesse intervalo devolve URL nova com título antigo; e o `estado` pós-navegação é pedido logo após o `complete` |
+| 7 | `background.js:1076-1079` `tabs.active` | devolve `aba` (resumo) **e** `pagina` (`ler`) juntos | idem 3 |
 
 Não há, no `extensao/`, nenhum ponto que **concatene** título e URL; o defeito é de **semântica**: os
 dois campos têm o mesmo nome do que o navegador chama de título, e o navegador usa o endereço quando
 não tem título. Falta o campo "de onde veio o título" e o contrato de "nulo quando não há".
 
-### 3.2 Comandos e parâmetros que existem (`executarSemControle`, `background.js:1047-1172`)
+### 3.2 Comandos e parâmetros que existem (`executarSemControle`, `background.js:1047-1141`)
 
 | método | parâmetros que o código lê | devolve |
 |---|---|---|
@@ -455,7 +456,8 @@ não tem título. Falta o campo "de onde veio o título" e o contrato de "nulo q
 | carregar página | `ESPERA_DA_PAGINA_MS` 15 s; navegação 12 s (começo 4 s); `estado` 8×250 ms; conteúdo 10×300 ms | `background.js:21-31` | página lenta devolve `pagina_lenta`/`carregou:false` |
 | captura | JPEG q60, **só o viewport**, ≤6 MB, só aba ativa (Chromium) | `background.js:20,24,585-628` | não há página inteira, recorte, elemento, nem aba de fundo no Chromium (`aba_escondida`) |
 | URLs navegáveis | só `http:`/`https:`, ≤2 048, sem credencial | `background.js:88-105` | `about:blank`, `file:`, `data:`, `chrome:` recusados; ok como política, mas sem `back/forward/reload` |
-| controle | solta sozinho em 30 s sem `controle.manter`; CDP de gesto solto em 120 s | `background.js:33-39,1310-1312` | — |
+| controle | solta sozinho em 30 s sem `controle.manter` (`OCIOSO_DO_CONTROLE_MS`) | `background.js:58` | — |
+| envio no WhatsApp (redes sociais) | o depurador anexado só durante o envio, **sem ligar domínio**, e solto em 120 s (`PRAZO_DO_ENVIO_MS`) | `background.js:1308-1314` | não é limite das ferramentas de depuração; é a regra do ADR-0060 (ver E1/E17) |
 | memória do fundo | `cdpPorAba` é um `Map` em memória do service worker | `background.js:738` | o MV3 encerra o service worker ocioso (30 s sem evento; mantido vivo enquanto o `connectNative` está aberto, [doc](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle)); ao reiniciar, os buffers de console/rede somem e a aba continua anexada |
 
 ### 3.4 O que falta frente ao Claude in Chrome, ao DevTools e ao Playwright
@@ -468,11 +470,11 @@ não tem título. Falta o campo "de onde veio o título" e o contrato de "nulo q
 | shadow DOM **fechado** | NÃO VERIFICADO | **sim** | **não** | **não**; seria possível com `chrome.dom.openOrClosedShadowRoot` ou CDP |
 | árvore de acessibilidade real do navegador | sim (`read_page`) | sim | sim (aria snapshot) | **não**: heurística própria (`papelDe`, `rotuloDe`, `INTERATIVOS`) |
 | ids de elemento estáveis entre chamadas | ref por snapshot | uid reaproveitado | ref do último snapshot | ref `<mapa>.<n>`, 3 mapas |
-| seletor CSS/role+nome | por `find` em linguagem natural | `selector` no snapshot | `target` aceita seletor | **proibido por desenho** (ADR-0027) |
+| seletor CSS/role+nome | por `find` em linguagem natural | `selector` no snapshot | `target` aceita seletor | **não existe** (a ADR-0027, regra 1, proibia; o dono a revogou, ver abaixo) |
 | esperar texto/condição | `computer wait ≤10 s` | `wait_for` | `browser_wait_for` | **não existe** |
 | diálogos JS | trava | `handle_dialog` | `browser_handle_dialog` | **não** (um `alert` congela a aba; o `Page.javascriptDialogOpening` nem é ouvido) |
 | console | `read_console_messages` | com pilha, `msgid`, persistência de 3 navegações | nível, arquivo, `all` | 200 msgs, anexo tardio, sem pilha |
-| rede com corpo e cabeçalhos | URL só | sim | sim | **não** |
+| rede com corpo e cabeçalhos | NÃO VERIFICADO (o esquema só filtra por `urlPattern`) | sim | sim | **não** |
 | captura de página inteira / de elemento | viewport + `zoom` | `fullPage`, `uid` | `fullPage`, `target` | só viewport |
 | back / forward / reload | `navigate` | `navigate_page` | `browser_navigate_back` | **não** |
 | popups / abas novas abertas pela página | grupo de abas | `## Opened pages` | `### Open tabs` | **não avisa** |
@@ -483,11 +485,15 @@ não tem título. Falta o campo "de onde veio o título" e o contrato de "nulo q
 | tabelas/virtual list/rolar até achar | — | — | — | rolagem ±2 000 px, sem "rolar até o texto" |
 | agrupar/identificar as abas do agente | `tabGroups` | — | `isolatedContext` | só a faixa e o selo «IA» |
 
-**Honestidade sobre o que é desenho e o que é defeito.** Não ter seletor CSS e exigir confirmação por
-risco é política do dono (ADR-0027) e **continua** na proposta, na camada do harness (seção 4.4).
-Os limites de 80/120/300/12 000, o anexo preguiçoso do CDP, o título cru, a ausência de `wait`/diálogo
-e de iframe/shadow são **defeitos de implementação** que a queixa do dono descreve («limites,
-depuração incompleta, falta parâmetros»).
+**Honestidade sobre o que é desenho e o que é defeito.** A ausência de seletor CSS/coordenada vinha da
+regra 1 da ADR-0027 (`alvo` = referência ao mapa, «nunca seletor CSS nem coordenada inventada»).
+**Decisão do dono para o novo harness (2026-12-09, repassada pelo orquestrador): essa proibição NÃO
+continua** — sem limites, o modelo escolhe como usar as ferramentas. A proposta (4.3) trata
+`seletor_css`, `xpath` e `x`+`y` como parâmetros normais; o `ref` continua o caminho **preferido**
+porque é o mais estável. O que continua valendo é a confirmação por risco de senha/cartão/envio, que é
+do harness e não deste estudo. Os limites de 80/120/300/12 000, o anexo preguiçoso do CDP, o título
+cru, a ausência de `wait`/diálogo e de iframe/shadow são **defeitos de implementação** que a queixa
+do dono descreve («limites, depuração incompleta, falta parâmetros»).
 
 ## 4. Proposta: as ferramentas MCP de navegador do novo Jarvis e o que a extensão muda
 
@@ -519,12 +525,15 @@ depuração incompleta, falta parâmetros»).
 5. **Anexo e gravação desde o início.** Ao conceder o controle de uma aba, a extensão anexa o CDP e
    liga `Runtime`, `Log`, `Network`, `Page`, `Target.setAutoAttach` **de imediato**; console e rede são
    gravados desde ali (anel por aba com tamanho configurável, padrão ilimitado no processo do host, que
-   é quem guarda — o service worker MV3 não pode ser o dono dos buffers).
+   é quem guarda — o service worker MV3 não pode ser o dono dos buffers). **Exceção, opção do dono:
+   abas de redes sociais** (as do `manifest.json`: WhatsApp, Instagram, Facebook, TikTok, Discord) —
+   ver E1 e E17 e o risco de detecção/banimento.
 6. **Esperas e diálogos são parte do contrato, não improviso do modelo.** Toda ação devolve o que
    aconteceu por causa dela (navegou? abriu aba? abriu diálogo?) e existe `esperar`.
-7. **Política fica no harness.** O que decide risco (senha, cartão, banco, envio de formulário) e o
-   «Jarvis no controle»/PARAR continuam como estão (ADR-0027); a extensão ganha poder, o harness e a
-   faixa continuam mandando.
+7. **Sem proibição de forma.** Seletor CSS, XPath e coordenada são parâmetros normais (decisão do
+   dono, 2026-12-09; revoga a regra 1 da ADR-0027); `ref` é o caminho preferido por ser estável. A
+   confirmação por risco (senha, cartão, banco, envio de formulário) e o «Jarvis no controle»/PARAR
+   continuam do harness e da faixa.
 
 ### 4.2 O objeto que toda resposta de página carrega
 
@@ -592,7 +601,7 @@ como `navegador_*`.
 
 | ferramenta | parâmetros | retorno |
 |---|---|---|
-| `clicar` | `aba`, `ref` \| `texto` \| `papel`+`nome` \| `x`+`y`, `frame`, `botao`, `cliques`, `modificadores[]`, `confiavel` (padrão `true`: `Input.dispatchMouseEvent`), `rolar_ate_ver` (padrão `true`), `esperar_depois` (condição de `esperar`) | `pagina`, `efeitos`:{navegou, abas_novas[], dialogo, download, mudou_o_dom (bool)}, `alvo`:{ref, papel, nome, centro} |
+| `clicar` | `aba`, `ref` (preferido: estável) \| `texto` \| `papel`+`nome` \| `seletor_css` \| `xpath` \| `x`+`y`, `frame`, `botao`, `cliques`, `modificadores[]`, `confiavel` (padrão `true`: `Input.dispatchMouseEvent`), `rolar_ate_ver` (padrão `true`), `esperar_depois` (condição de `esperar`) | `pagina`, `efeitos`:{navegou, abas_novas[], dialogo, download, mudou_o_dom (bool)}, `alvo`:{ref, papel, nome, centro} |
 | `digitar` | `aba`, `ref*`, `texto*`, `limpar`, `enviar` (Enter), `modo`: `"inserir"` (`Input.insertText`) \| `"teclas"` (`dispatchKeyEvent` com `atraso_ms`) | `pagina`, `valor_final` (exceto campo sensível) |
 | `tecla` | `aba`, `teclas*` (`"Control+A"`, `"Enter"`…), `ref`, `repetir` | `pagina`, `efeitos` |
 | `preencher` | `aba`, `campos*`: `[{ref, valor \| marcado \| opcao}]` | por campo `{ref, ok, valor_final}`; `select` por valor **ou** rótulo |
@@ -627,7 +636,7 @@ como no README; entram como ferramentas só as que o harness expõe (`parar`).
 
 | # | mudança | por quê / referência |
 |---|---|---|
-| E1 | **Anexar o CDP ao conceder o controle** (e desanexar ao soltar), não na primeira chamada de console. `Target.setAutoAttach{autoAttach:true, flatten:true}` e repetir em cada filho (o auto-attach não é recursivo, [doc](https://developer.chrome.com/docs/extensions/reference/api/debugger)) | console/rede completos; OOPIF; diálogo |
+| E1 | **Anexar o CDP ao conceder o controle** (e desanexar ao soltar), não na primeira chamada de console. `Target.setAutoAttach{autoAttach:true, flatten:true}` e repetir em cada filho (o auto-attach não é recursivo, [doc](https://developer.chrome.com/docs/extensions/reference/api/debugger)) | console/rede completos; OOPIF; diálogo. **Exceção: abas de redes sociais (E17)** |
 | E2 | **Buffers no host nativo, não no service worker**: a extensão só repassa eventos CDP ao host por `connectNative` (que mantém o SW vivo); o host guarda anel por aba, com cursor | o SW é encerrado e perderia tudo (3.3) |
 | E3 | **Trocar `tab.title` por `document.title`** (`Runtime.evaluate` no frame, ou `scripting.executeScript`), com `titulo:null` quando `""`; devolver `url_pendente` (`tab.pendingUrl`) e `status`; assinar `tabs.onUpdated{title}`, `webNavigation.onHistoryStateUpdated` e `Page.frameNavigated`/`navigatedWithinDocument` para atualizar o par `url`/`titulo` junto e subir `navegacao` | 3.1 e 1.6 |
 | E4 | **Snapshot pelo CDP** (`Accessibility.getFullAXTree` + `DOM.getDocument{pierce:true}`), refs por `backendNodeId`, uma árvore por sessão (topo e cada OOPIF); manter o `content.js` só para a faixa «Jarvis no controle» e para os dados de risco que o harness já usa (`formularioSensivel`, `metodoDoFormulario`, `destinoDoLink`), agora calculados também por CDP (`DOM.describeNode`) | 3.4 (iframe/shadow) |
@@ -643,6 +652,7 @@ como no README; entram como ferramentas só as que o harness expõe (`parar`).
 | E14 | **Firefox**: não tem `chrome.debugger`. Decidir se o novo Jarvis suporta só Chromium/Brave (o dono usa Brave). Se sim, remover o recuo `avaliarPorScripting` e o ramo Firefox | `background.js:741-745` |
 | E15 | **Detecção**: `chrome.debugger` mostra a faixa «começou a depurar este navegador» e não dá para suprimi-la em extensão comum ([doc](https://developer.chrome.com/docs/extensions/reference/api/debugger)); o `navigator.webdriver` **não** é ligado por `chrome.debugger` (diferente de `--remote-debugging-port`; NÃO VERIFICADO aqui). Se a faixa for inaceitável, a alternativa é `chrome.scripting` + `captureVisibleTab` (sem banner), sem clique confiável, sem diálogo, sem rede/console retroativos | 5 |
 | E16 | **Contrato versionado**: `ponte.versao` sobe para 8 e devolve a lista de ferramentas e capacidades (`cdp`, `oopif`, `shadow_fechado`, `dialogo`) em vez de o harness adivinhar | `background.js:1016-1027` |
+| E17 | **Abas de redes sociais: opção do dono, padrão conservador.** Hoje (ADR-0060 e `docs/redes-sociais-riscos.md` §2 e §4; `background.js:1308-1314`) o depurador só anexa **durante o envio** e **sem ligar domínio nenhum**, porque `Runtime.enable`/`Network.enable`/`Log.enable` são sinais que a página consegue perceber, e a página também percebe o próprio anexo. Proposta: uma chave por rede (ou global) `depuracao_em_rede_social`: **`conservador` (padrão)** — nas abas de WhatsApp/Instagram/Facebook/TikTok/Discord a extensão anexa **sem `Runtime`/`Network`/`Log`**, usa só `Input.*`, `DOM.*` e `Accessibility.*` e **só durante a ação** (anexa, age, solta); `console`, `rede`, `avaliar` e `pedido` respondem `indisponivel_em_rede_social` nessas abas; **`completo` (decisão do dono)** — trata a rede como qualquer outra aba (E1). **Risco honesto do `completo`:** ligar o `Runtime`/`Network` e manter o anexo (com o banner) é detectável pela página e aumenta a chance de limitação ou banimento da conta; os termos de uso das cinco redes proíbem automatizar conta pessoal e o dono já aceitou o risco do uso atual (2026-11-12), **não** o de um modo mais detectável. A escolha fica registrada e o estado aparece em `estado_do_navegador` | ADR-0060; `redes-sociais-riscos.md` |
 
 ### 4.5 Ordem sugerida de implementação
 
