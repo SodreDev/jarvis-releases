@@ -1,6 +1,6 @@
 import {lancar,CDP,sleep} from './cdp.mjs';
 const B='http://127.0.0.1:18765';
-const {proc,ws,ver}=await lancar(9397,process.cwd()+'/ext',process.cwd()+'/perfil1');
+const {ws,ver,fechar}=await lancar();
 console.log('navegador:',ver);
 const c=new CDP(ws); await c.open();
 const out=(t,o)=>console.log('\n== '+t+'\n'+(typeof o==='string'?o:JSON.stringify(o,null,1)));
@@ -47,4 +47,4 @@ out('6) webNavigation.getAllFrames', await ev(`chrome.tabs.query({}).then(async 
 out('7) chrome.scripting em allFrames: título e URL por frame + shadow fechado via chrome.dom', await ev(`chrome.tabs.query({}).then(async ts=>{const t=ts.find(x=>x.url.includes('index.html'));const r=await chrome.scripting.executeScript({target:{tabId:t.id,allFrames:true},func:()=>{const h=document.getElementById('host-fechado');let sr=null;try{sr=chrome.dom.openOrClosedShadowRoot(h)}catch(e){sr='ERR '+e.message}return {href:location.href,title:document.title,top:window===top,shadowHostFechado:h?{viaElementShadowRoot:!!h.shadowRoot,viaChromeDom:sr&&sr.innerHTML?sr.innerHTML:String(sr)}:null}}});return r.map(x=>({frameId:x.frameId,documentId:x.documentId,...x.result}))})`));
 await sleep(100);
 }catch(e){console.log('ERRO',e.message)}
-c.close(); proc.kill();
+c.close(); await fechar();

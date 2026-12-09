@@ -1,6 +1,6 @@
 import {lancar,CDP,sleep} from './cdp.mjs';
 const B='http://127.0.0.1:18765';
-const {proc,ws,ver}=await lancar(9369,process.cwd()+'/ext',process.cwd()+'/perfil2');
+const {ws,ver,fechar}=await lancar();
 const c=new CDP(ws); await c.open();
 const out=(t,o)=>console.log('\n== '+t+'\n'+(typeof o==='string'?o:JSON.stringify(o,null,1)));
 try{
@@ -53,4 +53,4 @@ const {sessionId:ps}=await c.send('Target.attachToTarget',{targetId:tid,flatten:
 out('2º cliente CDP (browser WS) anexado enquanto a extensão está anexada', ps?'anexou (sessionId '+ps.slice(0,6)+')':'falhou');
 out('detach', await ev(`chrome.debugger.detach({tabId:${tabId}}).then(()=>'ok')`));
 }catch(e){console.log('ERRO',e.stack||e.message)}
-c.close(); proc.kill();
+c.close(); await fechar();

@@ -43,10 +43,18 @@ projeto está marcado **[DOC]**; o que não deu para confirmar está em **NÃO V
 
 ### 1.1 Método e o que NÃO foi feito
 
-- **Playwright MCP** `@playwright/mcp` 0.0.86 e **chrome-devtools-mcp** 1.16.0 foram instalados num
-  diretório temporário e rodados por um cliente MCP de 40 linhas (`docs/estudos/extensao-navegador-referencias-sondas/mcp/client.mjs`), contra
-  um **Chromium 158 do próprio Playwright, perfil isolado e sem rede** (`--headless --isolated`), nunca o
-  Brave do dono. As ferramentas foram listadas por `tools/list` (esquema JSON real) e chamadas só em
+- **Playwright MCP** `@playwright/mcp` 0.0.86 e **chrome-devtools-mcp** 1.16.0 foram instalados
+  por `npm install` e rodados por um cliente MCP de 25 linhas
+  (`docs/estudos/extensao-navegador-referencias-sondas/mcp/client.mjs`), contra um **Chromium 158 do
+  próprio Playwright com perfil temporário isolado** (`--headless --isolated`), nunca o Brave do dono.
+  **Essas flags isolam o perfil; elas NÃO cortam a rede.** Nas rodadas que geraram as saídas de
+  `saidas/` a máquina tinha rede e o tráfego não foi medido. Dois pontos do chrome-devtools-mcp: ele
+  coleta estatísticas de uso por padrão (desliguei com `--no-usage-statistics`) e checa atualização
+  (**não** desliguei nessas rodadas; `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1` desliga, e o `client.mjs`
+  agora o define); a CrUX só é consultada em *traces* de desempenho, que não usei. O isolamento de
+  rede só passou a ser **provado** na reprodução do §6, feita num *namespace* de rede com só o
+  loopback (`unshare -rn`; `curl https://registry.npmjs.org` falha com exit 7 lá dentro), com o mesmo
+  resultado. As ferramentas foram listadas por `tools/list` (esquema JSON real) e chamadas só em
   páginas servidas por mim em `127.0.0.1:18765`, `127.0.0.1:18766` e `localhost:18766`
   (`docs/estudos/extensao-navegador-referencias-sondas/site/`): título diferente da URL, página sem `<title>`, SPA que troca URL e título,
   título tardio, iframes (mesma origem, outra origem, `srcdoc`, outro site/OOPIF), shadow DOM aberto
@@ -684,23 +692,44 @@ aceitação.
 
 ## 6. Como reproduzir (tudo está em `docs/estudos/extensao-navegador-referencias-sondas/`)
 
+Pré-requisitos: Node ≥ 22 (o `WebSocket` e o `fetch` nativos), Python 3, e um Chromium para
+automação (o do Playwright serve; este estudo usou o `chromium-1254` do cache do Playwright). **Todos os
+comandos rodam a partir da pasta das sondas** (`cd docs/estudos/extensao-navegador-referencias-sondas`):
+os `import` de `mcp/client.mjs` são resolvidos pelo lugar do arquivo e acham o `node_modules/` desta
+pasta (ignorado pelo git), e `cdp/*.mjs` acham a extensão de sonda por `import.meta.url`, de onde quer
+que sejam chamados.
+
 ```bash
-# 1) páginas de teste (porta 18765 e 18766; 127.0.0.1 e localhost)
+cd docs/estudos/extensao-navegador-referencias-sondas
+npm install                                  # package.json fixa as 3 versões; cria node_modules/ (no .gitignore)
+export CHROMIUM=<caminho do executável do Chromium>   # ex.: ~/.cache/ms-playwright/chromium-1254/chrome-linux64/chrome
+SAIDA=$(mktemp -d)                           # onde caem as saídas (fora do repositório)
+
+# 1) páginas de teste (portas 18765 e 18766; 127.0.0.1 e localhost)
 python3 site/serve.py 18765 site &  python3 site/serve.py 18766 site &
-# 2) cliente MCP: instalar uma vez num diretório fora do repositório
-npm i @modelcontextprotocol/sdk @playwright/mcp chrome-devtools-mcp
-node mcp/client.mjs saida mcp/pw1.json node_modules/.bin/playwright-mcp --headless --isolated \
-     --browser chromium --executable-path <chromium do Playwright> --no-sandbox
-node mcp/client.mjs saida mcp/dt1.json node_modules/.bin/chrome-devtools-mcp --headless --isolated \
-     --executablePath <chromium do Playwright> --chromeArg=--no-sandbox
-# 3) extensão de sonda + CDP (Node 22, WebSocket nativo)
+
+# 2) ferramentas MCP (esquemas + roteiros); --output-dir tira os .playwright-mcp/ da árvore
+node mcp/client.mjs "$SAIDA/pw1" mcp/pw1.json node_modules/.bin/playwright-mcp --headless --isolated \
+     --browser chromium --executable-path "$CHROMIUM" --no-sandbox --output-dir "$SAIDA/pw-arquivos"
+node mcp/client.mjs "$SAIDA/dt1" mcp/dt1.json node_modules/.bin/chrome-devtools-mcp --headless --isolated \
+     --executablePath "$CHROMIUM" --no-usage-statistics --chromeArg=--no-sandbox
+
+# 3) extensão de sonda + CDP (a porta é livre e o perfil é um mkdtemp em $TMPDIR, apagado no fim)
 node cdp/t1.mjs   # tab.title × document.title × Target.title, SPA, página de erro, frames, shadow fechado
 node cdp/t2.mjs   # chrome.debugger: attach, AX, pierce, diálogo, captura, chrome://, 2º cliente
 node cdp/t3.mjs   # OOPIF por Target.setAutoAttach + sessionId
 ```
 
-`saidas/` guarda a saída real de cada passo (caminhos do PC trocados por `~`), os esquemas JSON
-completos (`pw.schema.md`, `pwextra.schema.md`, `dt.schema.md`) e as respostas das ferramentas.
+Para repetir **sem rede** (prova de que nada sai da máquina), rode os passos 1–3 dentro de
+`unshare -rn bash -c 'ip link set lo up; …'` (namespace só com o loopback).
+`node mcp/client.mjs <prefixo> <roteiro.json> <comando…>` grava `<prefixo>.tools.json` (o
+`tools/list`) e `<prefixo>.log.txt` (a resposta de cada chamada do roteiro).
+
+`saidas/` guarda a saída real de cada passo (caminhos do PC trocados por `~`; em `cdp-t2.txt` uma linha
+com o nome de um campo de senha da página de teste foi omitida), os esquemas JSON completos
+(`pw.schema.md`, `pwextra.schema.md`, `dt.schema.md`) e as respostas das ferramentas. As saídas de
+`saidas/` vêm das rodadas originais; a reprodução acima foi feita depois e confere 267/293/80 linhas
+nos três `cdp-t*.txt` (sem linha `ERRO`), 25 ferramentas no Playwright MCP e 37 no DevTools MCP.
 
 ## 7. Fontes
 

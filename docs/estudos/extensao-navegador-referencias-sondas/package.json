@@ -1,0 +1,11 @@
+{
+  "name": "jarvis-sondas-extensao-navegador",
+  "private": true,
+  "type": "module",
+  "description": "Sondas do estudo extensao-navegador-referencias (só desenvolvimento; não entra no produto)",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@playwright/mcp": "0.0.86",
+    "chrome-devtools-mcp": "1.16.0"
+  }
+}

@@ -3,7 +3,7 @@ import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import fs from 'fs';
 // uso: node client.mjs <saida-prefixo> <roteiro.json|-> <cmd> [args...]
 const [,, out, roteiro, cmd, ...args] = process.argv;
-const t = new StdioClientTransport({command: cmd, args, env: {...process.env}});
+const t = new StdioClientTransport({command: cmd, args, env: {...process.env, CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS:'1', CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS:'1'}});
 const c = new Client({name:'estudo',version:'0'});
 await c.connect(t);
 const tools = await c.listTools();

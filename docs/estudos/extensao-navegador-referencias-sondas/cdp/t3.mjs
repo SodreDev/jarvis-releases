@@ -1,6 +1,6 @@
 import {lancar,CDP,sleep} from './cdp.mjs';
 const B='http://127.0.0.1:18765';
-const {proc,ws,ver}=await lancar(9369,process.cwd()+'/ext',process.cwd()+'/perfil3');
+const {ws,ver,fechar}=await lancar();
 const c=new CDP(ws); await c.open();
 const out=(t,o)=>console.log('\n== '+t+'\n'+(typeof o==='string'?o:JSON.stringify(o,null,1)));
 try{
@@ -35,4 +35,4 @@ for(const s of ss){
 }
 out('Page.getFrameTree do principal (o OOPIF aparece como filho?)', await ev(`chrome.debugger.sendCommand({tabId:${tabId}},'Page.getFrameTree',{}).then(r=>(r.frameTree.childFrames||[]).map(f=>[f.frame.name,f.frame.url]))`));
 }catch(e){console.log('ERRO',e.stack||e.message)}
-c.close(); proc.kill();
+c.close(); await fechar();
