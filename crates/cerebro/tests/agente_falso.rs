@@ -234,6 +234,22 @@ async fn falar_por_cima_interrompe_o_turno_anterior() {
 }
 
 #[tokio::test]
+async fn duas_falas_ao_mesmo_tempo_nao_misturam_os_turnos() {
+    let b = banco();
+    let c = Acp::new(config(&b, &[]));
+    for _ in 0..5 {
+        let a = format!("#devagar {}", "a".repeat(60));
+        let bb = "b".repeat(50);
+        let (ra, rb) = tokio::join!(falar_ate_o_fim(&c, &a), falar_ate_o_fim(&c, &bb));
+        for ((texto, fim), fala) in [(ra, &a), (rb, &bb)] {
+            assert!(fala.starts_with(&texto), "turno misturado: {texto:?}");
+            assert!(matches!(fim, Some(Evento::Fim(_))), "{fim:?}");
+        }
+    }
+    c.encerrar().await;
+}
+
+#[tokio::test]
 async fn reinicia_depois_que_o_agente_morre() {
     let b = banco();
     let c = Acp::new(config(&b, &[]));

@@ -22,11 +22,18 @@ function mostrarFerramenta(titulo, situacao) {
   resposta.append(linha);
 }
 
+// Só o turno mais novo mexe na tela: o que foi interrompido ainda manda o fim dele.
+let turnoAtual = 0;
+
 async function falar(fala) {
+  const meu = ++turnoAtual;
   resposta.textContent = "";
   estado.textContent = "pensando…";
   const canal = new Channel();
   canal.onmessage = (m) => {
+    if (meu !== turnoAtual) {
+      return;
+    }
     switch (m.tipo) {
       case "texto":
         estado.textContent = "";
@@ -51,7 +58,9 @@ async function falar(fala) {
   try {
     await invoke("falar", { texto: fala, canal });
   } catch (e) {
-    estado.textContent = String(e);
+    if (meu === turnoAtual) {
+      estado.textContent = String(e);
+    }
   }
 }
 

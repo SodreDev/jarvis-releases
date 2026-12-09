@@ -134,9 +134,10 @@ impl Cerebro for Acp {
     }
 
     async fn falar(&self, texto: &str) -> Result<Turno, ErroDoCerebro> {
+        // Uma fala por vez: com a trava, duas falas seguidas não trocam os destinos dos eventos.
+        let mut guarda = self.sessao.lock().await;
         // O dono falou por cima: o turno anterior acaba antes do novo começar.
         self.interromper().await?;
-        let mut guarda = self.sessao.lock().await;
         let sessao = self.garantir_sessao(&mut guarda).await?;
 
         let mut blocos = Vec::with_capacity(2);
