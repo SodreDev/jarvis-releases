@@ -6,9 +6,10 @@
 
 ## 0. O pedido, em uma frase
 
-O app não pensa. Ele é um **harness**: sobe uma CLI de agente (o Claude Code; o DeepSeek Harness
-como segundo cérebro plugável), entrega a ela o prompt «você é o Jarvis», as ferramentas por MCP
-(PC, navegador pela extensão, memória, voz) e a voz do dono como mensagem de usuário. O modelo
+O app não pensa. Ele é um **harness**: sobe uma CLI de agente falada por **ACP** (Agent Client
+Protocol, stdio) — `opencode acp` ou `dsh --profile acp` (DeepSeek Harness), à escolha do dono —,
+entrega a ela o prompt «você é o Jarvis», as ferramentas por MCP (PC, navegador pela extensão,
+memória, voz) e a voz do dono como mensagem de usuário. O modelo
 escolhe o que fazer, sem teto de passos, de chamadas ou de parâmetros, e sem validador, regex ou
 frase fixa no caminho. A única instrução de estilo é **responder curto**. O contexto vai até 500 mil
 tokens; ao bater, o harness compacta e reenvia instruções + sumário das ferramentas + resumo da
@@ -19,19 +20,36 @@ que a mesma CLI usada à mão (memória do dono, 2026-12-09; ADR-0070 a 0072 já
 laço canônico «mensagem → modelo → ferramenta → resultado → modelo»). Aqui o laço canônico **é** a
 CLI; não o reimplementamos.
 
+**Respostas do dono (2026-12-09, depois da primeira versão deste estudo)** — mudam §1, §2, §5, §8,
+§10, §11 e fecham as perguntas 1, 2 e 4 do §12:
+
+1. Pode trazer código do Orchestrator: o dono relicencia como Apache-2.0 o que vier; cada trecho
+   registra a origem (arquivo e commit) no cabeçalho e no `NOTICE`.
+2. Distribuição: só um **aviso** no README e no app sobre os termos de cada provedor; nada
+   bloqueado.
+3. DeepSeek é **alternativa** (seletor), não braço.
+4. **Nenhum provedor integrado no app** (Claude, ChatGPT…). O cérebro padrão é `opencode acp` ou
+   `dsh --profile acp`; os dois podem apontar para o Claude Agent SDK, que o **usuário** configura por
+   conta própria (o app só orienta no README e na tela). Provedor com conta de usuário, só o que
+   permite esse uso; o resto, chave de API em variável de ambiente ou no chaveiro.
+
+Efeito no desenho: o núcleo é o adaptador **ACP**; o `ClaudeStreamJson` (§2.1) sai do núcleo e vira
+guia opcional; nada de teto de passos, de parâmetros ou de chamadas, nem validador, regex ou frase
+fixa no caminho do modelo; a única instrução de estilo é responder curto.
+
 ## 1. Processos
 
 ```
 ┌──────────────────────── jarvis (Tauri 2, Rust) ─────────────────────────┐
 │ janela (webview) · bandeja · atalho global                              │
 │ voz: Stt (trait) ──► texto do dono        Tts (trait) ◄── deltas        │
-│ supervisor do cérebro ── stdin/stdout stream-json ──┐                   │
+│ supervisor do cérebro ── stdin/stdout ACP (JSON-RPC)┐                   │
 │ gestor de contexto (tokens, compactação, rotação)   │                   │
 │ socket de controle ($XDG_RUNTIME_DIR/jarvis/app.sock)│                   │
 └─────────────────────────────────────────────────────┼───────────────────┘
                                                       ▼
                      ┌──────── CLI de agente (filho do app) ────────┐
-                     │ claude -p … stream-json  │  dsh --profile acp │
+                     │ opencode acp  │  dsh --profile acp  │  …   │
                      └───┬──────────┬───────────┬──────────┬────────┘
                     stdio│     stdio│      stdio│     stdio│   (npx, quando servir)
                          ▼          ▼           ▼          ▼
@@ -50,7 +68,7 @@ CLI; não o reimplementamos.
 | `jarvis-navegador` | Rust | filho da CLI | ferramentas `browser_*` faladas no socket Unix do host nativo, com o vocabulário de `src/jarvis/navegador/protocolo.py` |
 | host nativo | Python (fica como está) | lançado pelo navegador | a ponte stdio ↔ socket (decisão do dono: a extensão fica) |
 | `jarvis-memoria` | Python (sobre `src/jarvis/memoryd`) | filho da CLI | lembrar, buscar, apagar, histórico; recuperação densa + FTS5 + RRF + grafo, **com reranker novo** |
-| `jarvis-app` | Rust | filho da CLI; fala com o app pelo socket de controle | `aprovar` (o `--permission-prompt-tool`), `falar_agora` (aviso no meio de tarefa longa), `perguntar_ao_dono`, `mostrar_na_tela`, `parar_de_falar` |
+| `jarvis-app` | Rust | filho da CLI; fala com o app pelo socket de controle | `aprovar` (quem decide o "ask" de dano real), `falar_agora` (aviso no meio de tarefa longa), `perguntar_ao_dono`, `mostrar_na_tela`, `parar_de_falar` |
 | MCPs de fora | npx / binários | filhos da CLI | o que o dono ligar (agenda, e-mail…), listados num arquivo do dono |
 
 Voz é **serviço do app**, não ferramenta: o STT produz a mensagem do usuário e o TTS lê a resposta.
@@ -58,7 +76,60 @@ O modelo só vê a voz pelas ferramentas de `jarvis-app` (falar no meio da taref
 
 ## 2. Como a CLI é dirigida
 
-### 2.1 Claude Code — sessão headless **persistente** (recomendada)
+### 2.0 ACP — o núcleo (decisão do dono, 2026-12-09)
+
+Fontes, lidas em 2026-12-09: [agentclientprotocol.com](https://agentclientprotocol.com/protocol/overview)
+(overview, session-setup, prompt-turn), o repositório do protocolo
+([agent-client-protocol](https://github.com/agentclientprotocol/agent-client-protocol), testes de
+`agent-client-protocol-schema`), o SDK Rust oficial
+([`agent-client-protocol` 5.7.0](https://crates.io/crates/agent-client-protocol), Apache-2.0),
+[opencode.ai/docs/acp](https://opencode.ai/docs/acp/) e o pacote npm `@deepseek-ai/dsh`
+0.2.2-rc.5 + `@deepseek-ai/dsh-acp-app` (README lido do tarball, sem executar).
+
+JSON-RPC 2.0, uma mensagem por linha, pela entrada e saída padrão do agente (filho do app):
+
+| Quando | Mensagem | Forma |
+|---|---|---|
+| ao subir | `initialize` (pedido) | `{"protocolVersion":1,"clientCapabilities":{"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false},"clientInfo":{…}}` → `{"protocolVersion":1,"agentCapabilities":{…}}`. Sem `fs`/`terminal` o agente usa as ferramentas dele (a CLI já lê arquivo e roda shell) |
+| ao subir / ao cair | `session/new` | `{"cwd":"<absoluto>","mcpServers":[{"name","command","args":[…],"env":[{"name","value"}]}, {"type":"http","name","url","headers":[…]}]}` → `{"sessionId"}`. Os MCPs do Jarvis e os do dono vão **aqui**, sem arquivo de configuração por cérebro |
+| a cada fala | `session/prompt` | `{"sessionId","prompt":[{"type":"text","text":"<fala do dono, como veio>"}]}` → `{"stopReason":"end_turn"\|"cancelled"\|"max_tokens"\|"max_turn_requests"\|"refusal"}` quando o turno acaba |
+| durante o turno | `session/update` (notificação do agente) | `agent_message_chunk` (texto → TTS), `agent_thought_chunk`, `tool_call`, `tool_call_update`, `plan`… |
+| interromper | `session/cancel` (notificação) | o agente **deve** encerrar o `session/prompt` pendente com `stopReason:"cancelled"`; a sessão continua |
+| permissão | `session/request_permission` (pedido do agente) | o app responde `{"outcome":{"outcome":"selected","optionId":…}}` ou `{"outcome":{"outcome":"cancelled"}}` |
+| ao cair | `session/resume` (se o agente anunciar) | retoma sem repetir o histórico; senão, `session/new` |
+
+**Prompt do Jarvis.** O ACP v1 estável não tem prompt de sistema: o `systemPrompt` do `session/new`
+(`{"mode":"append","content":[…]}`) é uma proposta (RFD "client-system-prompt") anunciada em
+`agentCapabilities.sessionCapabilities.systemPrompt`. O adaptador usa esse campo quando o agente o
+anuncia; quando não, o `jarvis.md` vai como **bloco separado, antes** da fala, só no primeiro
+`session/prompt` de cada sessão. A fala do dono é sempre o seu próprio bloco, byte a byte. A
+persona do agente continua por baixo (o `dsh` diz "You are a coding agent powered by…"; o opencode
+usa os `instructions`/`AGENTS.md` da pasta): o `cwd` do Jarvis é uma pasta própria, onde o app pode
+pôr o `AGENTS.md` com o mesmo texto.
+
+**Os dois cérebros padrão:**
+
+| | `opencode acp` (1.18.30 nesta máquina) | `dsh --profile acp` (0.2.2-rc.5, MIT, prévia) |
+|---|---|---|
+| MCPs do `session/new` | sim, stdio e HTTP; nome igual substitui o configurado | sim, "optional standard stdio/HTTP MCP declarations" |
+| cancelar | `session/cancel` → `stopReason:"cancelled"` | métodos v1 padrão (matriz no README do `dsh-acp`) |
+| retomar | `session/load` (com o mesmo `cwd`), `resume`, `fork`, `close` | `session/list` + `session/resume` (sem repetir histórico), `close` |
+| `systemPrompt` | não anuncia | "adds no private method, capability, `_meta`" — não anuncia |
+| modelo | o da configuração do usuário (pode ser o Claude Agent SDK que ele configurou) | `deepseek-v4-flash` por padrão; trocável por patch do perfil |
+
+**Por que um cliente JSON-RPC nosso e não o SDK oficial.** O SDK oficial (`agent-client-protocol`
+5.x) é Apache-2.0 e completo, mas a API do lado cliente é um construtor com escopo
+(`Client.v1().connect_with(agente, async |cx| …)`), roda sobre `async-process`/`blocking` em vez de
+tokio, e está no meio da migração para o protocolo v2. O que a fatia 1 usa são sete mensagens; um
+cliente de ~400 linhas sobre tokio dá controle direto do processo (grupo de processos, reinício,
+prazo do cancelamento) e não prende o app à migração. Se o v2 estabilizar, trocar o transporte pelo
+SDK é local ao `crates/cerebro/src/acp.rs`.
+
+### 2.1 Claude Code direto por stream-json — **guia opcional, fora do núcleo**
+
+> Desde as respostas do dono (§0), o app **não** integra o Claude Code. Quem quiser o Claude
+> configura o opencode ou o `dsh` para o Claude Agent SDK por conta própria. O texto abaixo fica
+> como guia e histórico da proposta anterior.
 
 Fonte: [code.claude.com/docs/en/headless](https://code.claude.com/docs/en/headless.md) e
 [cli-reference](https://code.claude.com/docs/en/cli-reference.md), lidos em 2026-12-09.
@@ -111,7 +182,11 @@ raspagem de tela (`Identidade::ler_tela`) quebra a cada versão da CLI. Fica só
 ### 2.3 Permissões
 
 Pedido do dono: autonomia igual à de uma CLI normal; segurança **só onde há dano real** (apagar,
-matar processo, gastar dinheiro, falar em nome do dono). Desenho:
+matar processo, gastar dinheiro, falar em nome do dono). Desenho no ACP: o agente pede
+`session/request_permission` com as opções dele; o app responde. **Fatia 1:** sempre a opção de
+permitir que o agente ofereceu (`allow_always`, senão `allow_once`). **Fatia 2:** a lista curta de
+dano real vai ao dono por voz e na janela (`jarvis-app/aprovar`). O desenho abaixo era o do Claude
+Code direto (§2.1) e vale para quem usar esse guia:
 
 - `--permission-mode bypassPermissions` para tudo;
 - um hook `PreToolUse` do plugin do Jarvis devolve `permissionDecision: "ask"` só para a lista curta
@@ -203,47 +278,51 @@ Sonnet 5+, Opus 4.7+ e Haiku 5.5 têm janela nativa de 1M; no `-p` a compactaç�
    (`crates/engine/src/compactacao.rs::compactar_com_limites`). Para o Jarvis: dispara em 500 mil,
    volta para ~60 mil (prompt + ferramentas + resumo + recuperados).
 
-## 5. Segundo cérebro plugável
+## 5. Cérebros: opencode e DeepSeek Harness pelo ACP
 
 ### 5.1 O que é o "deepseek harness"
 
 O **DeepSeek Harness** (`dsh`, [github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness))
-é o harness de agente de código aberto da DeepSeek, licença MIT, em **developer preview** (o README
-avisa de mudanças incompatíveis e manda ler o `SAFETY.md`). Roda em Node (`npx @deepseek-ai/dsh web`
-sobe a interface web em `127.0.0.1:3080`). Modos programáticos
-([apps/cli/README.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/README.md)):
+é o harness de agente de código aberto da DeepSeek, licença MIT, em **prévia** (o README avisa de
+mudanças incompatíveis e manda ler o `SAFETY.md`). Roda em Node (`npx @deepseek-ai/dsh`). Pelo
+README do pacote `@deepseek-ai/dsh` 0.2.2-rc.5 (lido do tarball do npm em 2026-12-09; o
+`apps/cli/README.md` do GitHub deu 404 nessa data), os modos são **perfis**:
 
+- `dsh --profile acp` — "Serve automation clients over ACP stdio until disconnect" (o pacote
+  `@deepseek-ai/dsh-acp-app`: ACP v1 padrão, MCPs stdio/HTTP no `session/new`, `session/list` +
+  `session/resume`, `session/close`; fim da entrada padrão encerra limpo; modelo padrão
+  `deepseek-v4-flash`);
 - `dsh --profile headless "tarefa"` — um tiro;
-- `dsh --profile sdk` — JSON-RPC por stdio até desconectar;
-- `dsh --profile acp` — **ACP (Agent Client Protocol) por stdio**.
+- `dsh --profile sdk` — JSON-RPC por stdio até desconectar.
 
-MCP por plugin `@deepseek-ai/dsh-mcp-client`, uma entrada por servidor em
-`$DSH_HOME/profiles/<perfil>/cordis.patch.yml` (`transport: stdio` com `command`/`args`/`env`, ou
-`streamable-http` com `url`), ferramentas com o mesmo nome `mcp__<servidor>__<tool>`
-([mcp.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/mcp.md)).
-Provedores: DeepSeek e qualquer endpoint compatível (OpenAI, Anthropic Messages…) em `providers`
-([providers.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/providers.md)).
-Não achei na doc: o formato exato das mensagens do perfil `sdk`, a janela padrão e quando ele
-compacta. O estudo anterior ([clis-nativas.md](clis-nativas.md) §7) anotou que ele envia log por
-padrão (desligar com `enabled: false`).
+MCP também por plugin `@deepseek-ai/dsh-mcp-client` em `$DSH_HOME/profiles/<perfil>/cordis.patch.yml`
+([mcp.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/mcp.md)), mas
+pelo ACP o app manda a lista no `session/new` e não precisa escrever esse arquivo. Provedores:
+DeepSeek e qualquer endpoint compatível em `providers`. O estudo anterior
+([clis-nativas.md](clis-nativas.md) §7) anotou que ele envia log por padrão (desligar com
+`enabled: false`). **Não verificado:** rodar o `dsh --profile acp` de verdade (exige conta/chave;
+os testes usam um agente ACP falso).
 
 ### 5.2 Como plugar
 
-Um `trait Cerebro` no app, com dois adaptadores:
+Um `trait Cerebro` no app (`crates/cerebro`), com **um** adaptador no núcleo:
 
 | Adaptador | Fala com | Cobre |
 |---|---|---|
-| `ClaudeStreamJson` | `claude -p` stream-json (§2.1) | Claude Code; e **DeepSeek pelo próprio Claude Code** com `ANTHROPIC_BASE_URL` apontando para o endpoint compatível com Anthropic da DeepSeek ([clis-nativas.md](clis-nativas.md) §7, item 4) — zero código novo, a chave só no ambiente desse processo |
-| `Acp` | qualquer agente ACP por stdio | `dsh --profile acp`, opencode, Gemini CLI, `codex-acp`, `claude-agent-acp` |
+| `Acp` (núcleo) | qualquer agente ACP por stdio | `opencode acp` (padrão), `dsh --profile acp` (alternativa no seletor); também Gemini CLI, `codex-acp` ou um agente ACP do Claude **que o usuário instalar** |
+| `ClaudeStreamJson` (guia, fora do núcleo) | `claude -p` stream-json (§2.1) | só se o usuário quiser o Claude Code direto; não é implementado na fatia 1 |
 
-Os dois recebem a mesma lista de MCPs (o app traduz para `mcp.json` ou para `cordis.patch.yml`) e o
-mesmo prompt do Jarvis. O seletor é do dono, na janela; o "segundo cérebro" pode também ser
-chamado pelo primeiro como ferramenta (`delegar_ao_deepseek`), se o dono preferir o padrão
-"um cérebro, outro como braço" — pergunta no §12.
+O cérebro recebe a lista de MCPs e o prompt do Jarvis (§2.0) e devolve, por turno, um fluxo de
+eventos: texto (delta), raciocínio, chamada de ferramenta, fim (com o `stopReason`), queda do
+processo. Interromper manda `session/cancel`; se o agente não fechar o turno num prazo, o app mata o
+grupo de processos dele e sobe outro na próxima fala. O seletor é do dono, na janela; **não há
+"braço"** (decisão do dono: alternativa, não braço).
 
-O trait é o mesmo desenho do `trait CliAgent` do Orchestrator
-(`crates/cli-adapter/src/agent.rs`), que já pluga claude, codex, opencode, kimi e antigravity por
-`harness.rs::run(CommandSpec, impl LineParser)`.
+O trait segue o `trait CliAgent` do Orchestrator (`crates/cli-adapter/src/agent.rs`); do
+`harness.rs` vieram, com origem registrada no `NOTICE`, o encerramento do grupo de processos
+(`FimDoTurno`) e o resto do stderr para explicar uma queda. O resto do `harness.rs` (um processo por
+turno, `LineParser`) não serve: o ACP é um processo persistente com pedidos e respostas casados por
+`id`.
 
 ## 6. Skills e plugins da CLI
 
@@ -293,9 +372,8 @@ p95, com STT, primeiro delta e primeiro áudio separados.
 | Modo app | `crates/mcp-server/src/app.rs` (`ORCHESTRATOR_APP` + token) | o servidor `jarvis-app` |
 
 **Licença:** o Orchestrator é **PolyForm Noncommercial 1.0.0**; o Jarvis é **Apache-2.0** e
-público. Copiar código de lá para cá só é possível se o dono, que é o autor dos dois, licenciar
-esses trechos como Apache-2.0 (pergunta no §12). Até ele decidir, "reaproveitar" quer dizer
-**seguir o desenho**, não copiar arquivo.
+público. O dono, autor dos dois, decidiu (2026-12-09) que o código trazido de lá vem relicenciado
+como Apache-2.0; cada trecho diz no cabeçalho de onde veio (arquivo e commit) e entra no `NOTICE`.
 
 ## 9. Onde mora cada peça
 
@@ -313,12 +391,14 @@ esses trechos como Apache-2.0 (pergunta no §12). Até ele decidir, "reaproveita
 
 | Risco | Tamanho | O que fazer |
 |---|---|---|
-| **Limites do plano.** O `-p` e o Agent SDK contam no limite da assinatura; a doc diz que os limites "assume ordinary, individual usage of Claude Code and the Agent SDK". Um assistente de voz ligado o dia todo, com 500 mil de contexto, gasta muito mais que uma sessão de código | alto | medir o consumo por dia na fatia 6; teto de contexto configurável; o segundo cérebro (DeepSeek) para o trabalho pesado; avisar o dono ao chegar perto do limite (`system/api_retry` com `rate_limit`) |
-| **Termos de uso.** A página [legal-and-compliance](https://code.claude.com/docs/en/legal-and-compliance.md) diz que a Anthropic não permite que terceiros "offer Claude.ai login into their own applications, or to route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users", e também que isso não impede "an end user from signing in to the unmodified Claude Code binary with their own Claude subscription". Leitura: o dono rodando o binário oficial, sem alterar, com o login dele, no PC dele, cabe; **distribuir o Jarvis a outras pessoas usando a assinatura delas por dentro do app não cabe** — para isso, chave de API | alto se o Jarvis for distribuído | o app nunca lê nem guarda o token da assinatura: só sobe o `claude` que o dono instalou e logou. Release público = modo "chave de API" ou o segundo cérebro. Não sou advogado: o dono confere a página antes de publicar |
-| **`--bare` virar padrão** no `-p` (anunciado na doc) e derrubar o login por assinatura | médio | o supervisor descobre as flags (`capabilities.rs::discover`) e passa o modo explícito |
-| **Protocolo não documentado** (formato cru da entrada stream-json, `control_request` de interrupção, `/compact` por stream) | médio | provar cada um na fatia 1 com um teste contra a CLI real **feito pelo dono** (nossos testes usam CLI falsa); cada um tem alternativa documentada (SIGINT, rotação) |
+| **Cérebro em prévia ou mudando.** `dsh` 0.2.x é prévia; o ACP tem `systemPrompt`, uso de tokens e fork ainda instáveis; o opencode muda rápido | médio | um adaptador só (ACP) atrás do trait; fixar a versão do `dsh` no guia; agente ACP falso nos testes cobre o protocolo, a prova real é do dono |
+| **Persona do agente por baixo do Jarvis.** Sem `systemPrompt` estável, o `jarvis.md` vai como primeiro bloco do primeiro prompt e o agente mantém a persona dele ("coding agent") | médio | `AGENTS.md` com o mesmo texto no `cwd` próprio do Jarvis (o opencode lê); usar `systemPrompt` assim que o agente anunciar; reenviar o `jarvis.md` a cada sessão nova (rotação, reinício) |
+| **Limites do plano** (vale para quem apontar o cérebro para uma assinatura, ex.: o Claude Agent SDK). O `-p` e o Agent SDK contam no limite da assinatura; a doc diz que os limites "assume ordinary, individual usage of Claude Code and the Agent SDK". Um assistente de voz ligado o dia todo, com 500 mil de contexto, gasta muito mais que uma sessão de código | alto | medir o consumo por dia na fatia 6; teto de contexto configurável; o segundo cérebro (DeepSeek) para o trabalho pesado; avisar o dono ao chegar perto do limite (`system/api_retry` com `rate_limit`) |
+| **Termos de uso** (decisão do dono: só **aviso** no README e no app, nada bloqueado; o app não integra provedor nenhum). A página [legal-and-compliance](https://code.claude.com/docs/en/legal-and-compliance.md) diz que a Anthropic não permite que terceiros "offer Claude.ai login into their own applications, or to route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users", e também que isso não impede "an end user from signing in to the unmodified Claude Code binary with their own Claude subscription". Leitura: o dono rodando o binário oficial, sem alterar, com o login dele, no PC dele, cabe; **distribuir o Jarvis a outras pessoas usando a assinatura delas por dentro do app não cabe** — para isso, chave de API | alto se o Jarvis for distribuído | o app nunca lê nem guarda token de assinatura: só sobe a CLI que o usuário instalou e configurou. O README e a tela avisam dos termos de cada provedor. Não sou advogado: o dono confere a página antes de publicar |
+| **`--bare` virar padrão** no `-p` e **protocolo não documentado** do stream-json | baixo agora | só afetam o guia opcional do Claude Code direto (§2.1), não o núcleo |
+| **Compactação e tokens fora do ACP v1** (`/compact` e o uso de tokens não são padrão; `unstable_end_turn_token_usage` no SDK) | médio | rotação de sessão (§4) como caminho principal; contar pelo que o agente informar, quando informar |
 | **Latência** de ponta a ponta acima do aceitável para conversa (STT na nuvem + primeiro token + TTS) | médio | medir na fatia 6; STT local; modelo mais rápido para a conversa e delegação para o pesado |
-| **DeepSeek Harness em preview**, API mudando, log por padrão | médio | entra pelo adaptador ACP genérico, atrás do mesmo trait; fixar versão |
+| **DeepSeek Harness em prévia**, log por padrão | médio | entra pelo mesmo adaptador ACP; fixar versão; o guia manda desligar o log |
 | **Autonomia total** com `bypassPermissions` num PC real | alto | o "ask" de dano real por voz (§2.3), as regras de segurança do dono, e o histórico de tudo que o Jarvis fez (o `result` de cada turno) visível na janela |
 | **Dois runtimes** (Rust + Python da memória e do host) | baixo | aceitável na primeira versão; portar se doer |
 
@@ -327,10 +407,11 @@ esses trechos como Apache-2.0 (pergunta no §12). Até ele decidir, "reaproveita
 Cada fatia termina com teste usando **CLI falsa e servidores falsos** (nada de microfone,
 navegador ou conta real nos testes; a prova real é do dono, com roteiro).
 
-1. **Cérebro de texto.** Workspace Cargo; `crates/cerebro` com o adaptador `ClaudeStreamJson`
-   persistente (subir, mandar fala, ler deltas, `result`, interromper, reiniciar ao cair); uma
-   janela Tauri com caixa de texto e a resposta em streaming; o plugin com `jarvis.md`. Prova do
-   dono: três perguntas seguidas na mesma sessão, uma interrompida.
+1. **Cérebro de texto.** Workspace Cargo; `crates/cerebro` com o `trait Cerebro` e o adaptador
+   `Acp` persistente (subir, `initialize`, `session/new` com os MCPs e o `jarvis.md`, mandar fala,
+   ler deltas, interromper por `session/cancel`, reiniciar ao cair); um agente ACP falso para os
+   testes; uma janela Tauri com caixa de texto e a resposta em streaming. Prova do dono: três
+   perguntas seguidas na mesma sessão com `opencode acp` e com `dsh --profile acp`, uma interrompida.
 2. **`jarvis-app` + permissões.** Servidor MCP em Rust (`rmcp`) com `aprovar`, `mostrar_na_tela`,
    `perguntar_ao_dono`; o hook `PreToolUse` de dano real.
 3. **Memória.** `jarvis-memoria` em Python sobre o `memoryd`, com o reranker gte; histórico de cada
@@ -343,22 +424,21 @@ navegador ou conta real nos testes; a prova real é do dono, com roteiro).
    de consumo do plano.
 7. **Contexto.** Contagem, rotação de sessão com resumo + sumário de ferramentas + recuperação;
    hook `SessionStart(compact)`.
-8. **Segundo cérebro.** Adaptador `Acp` (`dsh --profile acp`) e o preset "DeepSeek pelo Claude
-   Code"; seletor na janela.
+8. **Seletor de cérebro.** Os presets `opencode acp` e `dsh --profile acp` na janela; o guia para o
+   usuário apontar um deles para o Claude Agent SDK (ou outro provedor que permita) por conta
+   própria.
 9. **Empacotar.** AppImage/deb/rpm pelo `tauri build`; o host nativo instalado junto.
 
 ## 12. Perguntas que só o dono responde
 
-1. **Licença:** posso trazer código do Orchestrator (PolyForm Noncommercial) para o Jarvis
-   (Apache-2.0, público), relicenciando esses trechos como Apache-2.0? Ou o Jarvis só segue o
-   desenho?
-2. **Distribuição:** o Jarvis é só para você, no seu PC, com a sua assinatura? Ou vai para outras
-   pessoas (então o modo padrão do release é chave de API, pelos termos da Anthropic)?
+Respondidas em 2026-12-09 (ver §0): **1** (licença: pode trazer, com origem no `NOTICE`),
+**2** (distribuição: só aviso), **4** (DeepSeek é alternativa; cérebro padrão por ACP; nenhum
+provedor integrado; chave só no ambiente ou no chaveiro).
+
+Abertas:
+
 3. **Modelo da conversa:** qual modelo fala com você (mais rápido e barato na voz, ou o mais forte
-   sempre)? E o teto de 500 mil vale para todos?
-4. **Segundo cérebro:** o DeepSeek é **alternativa** (você escolhe qual cérebro está ligado) ou
-   **braço** (o Claude delega a ele tarefas pesadas por ferramenta)? Chave da DeepSeek API ou
-   OpenRouter?
+   sempre)? Agora é escolha dentro do opencode/`dsh`; o teto de 500 mil vale para todos?
 5. **Dano real:** a lista do "ask" é só apagar e matar processo, ou inclui mandar mensagem em seu
    nome, comprar e mexer em conta?
 6. **Voz:** começamos com Groq (STT) + edge-tts (TTS), como o Orchestrator, ou local desde o
@@ -369,3 +449,5 @@ navegador ou conta real nos testes; a prova real é do dono, com roteiro).
    estavam versionados, com caminho do PC).
 9. **`dist-teste/`:** a ferramenta de faxina apagou os três pacotes (1,2 GB) e recusou `AppDir/`
    (1,2 GB), `trabalho/` (108 MB), `ferramentas/` (39 MB) e `nativo/`. Apago?
+10. **Cérebro padrão de fábrica:** opencode (instalado aqui, 1.18.30) ou `dsh` (prévia)? O desenho
+    assume opencode como padrão e `dsh` no seletor.

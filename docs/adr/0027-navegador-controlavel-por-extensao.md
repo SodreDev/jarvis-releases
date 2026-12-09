@@ -2,6 +2,12 @@
 
 **Data:** 2026-10-17 · **Estado:** aceita em 2026-10-18 · **Decide:** dono (navegadores;
 loja ou sideload; quando "responder pelo dono" entra), planejador (o desenho e a prova)
+**Nota de estado (2026-12-09):** no novo harness (ADR-0075, recomeço) a **regra 1** (o alvo nunca é
+seletor CSS nem coordenada) **deixa de valer**: as ferramentas de navegador aceitam `seletor_css`,
+`xpath` e coordenadas `x`/`y` como parâmetros normais, e a referência do mapa (`ref`/`backendNodeId`)
+continua o caminho preferido por ser estável. Decisão do orquestrador em nome do dono, que mandou
+tirar os limites; ver [extensao-navegador-referencias.md](../estudos/extensao-navegador-referencias.md)
+§4. O resto desta ADR fica como histórico da base antiga (`a1ef225`).
 **Pedido:** dono, 2026-10-17 (ajuste da fatia 6 do roteiro da F2): para a fase seguinte, o
 Jarvis controla o navegador como o "Claude in Chrome" — uma **extensão própria** distribuída
 junto dos releases do repositório, navegador aberto para depuração, a extensão lê a tela e o DOM,

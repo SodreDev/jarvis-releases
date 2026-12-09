@@ -699,6 +699,15 @@ aceitação.
     tamanho do snapshot; é o primeiro risco da proposta E4 e deve ser medido antes de apagar o
     `content.js`.
 11. A página `example.com` não foi usada (as páginas locais bastaram).
+12. **Que o CDP só com DOM/Accessibility passe despercebido numa aba de rede social — NÃO VERIFICADO.**
+    O modo conservador do §4 (só `Input`/`DOM`/`Accessibility`, e só durante a ação) é uma
+    suposição: não medimos se a rede detecta o depurador anexado com esses domínios, e
+    [redes-sociais-riscos.md](../redes-sociais-riscos.md) §2 manda ler a página por content script.
+    Hoje, na nossa extensão, `consoleDaAba` (`background.js:845`), `redeDaAba` (`:854`),
+    `avaliarNaAba` (`:908`) e `gestoNaAba` (`:959`) chamam `anexarCdp` (`:815-830`), que anexa o
+    depurador e liga `Runtime.enable`, `Log.enable`, `Network.enable` e `Page.enable` **sem nenhuma
+    guarda de aba social** (o modo `automacao_social` só decide a janela, `:669-706`). Ou seja: o
+    caminho mais detectável é o que roda hoje em qualquer aba.
 
 ## 6. Como reproduzir (tudo está em `docs/estudos/extensao-navegador-referencias-sondas/`)
 
