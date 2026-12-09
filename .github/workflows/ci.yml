@@ -2,6 +2,7 @@ name: ci
 
 # Recomeço (2026-12-09, docs/recomeco.md): a base Python/Qt saiu. Este workflow valida só o que
 # ficou: o motor de memória (`src/jarvis/memoryd`), o host nativo e a extensão do navegador.
+# O job `rust` valida o workspace Cargo do harness novo (ADR-0075).
 # Os passos da base antiga (Qt offscreen, ffmpeg, procedência das ADRs, corpus, manifestos,
 # porta de licença) saíram junto com o código e as ferramentas que eles conferiam.
 
@@ -58,3 +59,28 @@ jobs:
 
       - name: testes da extensão (node --test)
         run: node --test tests/unit/navegador/*.test.mjs tests/unit/social/*.test.mjs
+
+  rust:
+    name: harness (Rust)
+    # O workspace Cargo do harness novo (ADR-0075). Os testes do cérebro usam um agente ACP FALSO
+    # (crates/cerebro/src/bin/acp_falso.rs): nenhum agente, modelo, conta ou rede de verdade.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: toolchain estável (rustfmt e clippy)
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: formatação
+        run: cargo fmt --check
+
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: testes
+        run: cargo test --workspace --locked

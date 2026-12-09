@@ -19,3 +19,6 @@ __pycache__/
 !/corpus/exportado/README.md
 # Áudio do corpus entra por pedido do dono, nunca por acidente de `git add`.
 /corpus/turnos/audio/
+
+# Rust (workspace do harness novo)
+/target/

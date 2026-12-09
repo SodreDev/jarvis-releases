@@ -82,6 +82,18 @@ dono instalá-lo com `tools/instalar_omnivoice.py`, aceitar o aviso de licença 
   estudo (`docs/estudos/openjarvis-nucleo.md`: consumo na trilha, guarda de laço, nota do dono,
   harness de acerto) não copiam código.
 
+## Código trazido do Orchestrator (relicenciado pelo autor)
+
+O Orchestrator (<https://github.com/SodreDev>) é do mesmo autor do Jarvis e é distribuído sob a
+PolyForm Noncommercial 1.0.0. Os trechos abaixo foram trazidos para o Jarvis e **relicenciados pelo
+autor como Apache-2.0** (decisão de 2026-12-09, ADR-0075). Cada arquivo diz a origem no cabeçalho.
+
+- `crates/cerebro/src/processo.rs` — de `crates/cli-adapter/src/harness.rs` (`FimDoTurno` e o
+  `process_group(0)` do `run`), commit `1e6b6b6` do Orchestrator: matar o grupo de processos do
+  agente. Alterado (sem `cgroup.kill`, guarda por processo e não por turno, `matar()` explícito).
+- `crates/cerebro/src/lib.rs` (`Rabo`) — a mesma origem: as últimas 20 linhas do stderr do agente
+  para explicar uma queda.
+
 ## Outros componentes de terceiros (sem obrigação de atribuição, registrados por clareza)
 
 - `openai/whisper-small` e `openai/whisper-large-v3` — Apache-2.0.

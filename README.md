@@ -24,8 +24,36 @@ node --test tests/unit/navegador/*.test.mjs tests/unit/social/*.test.mjs
 O `pytest` já roda os `.mjs` da extensão por `tests/unit/navegador/test_extensao.py`; o `node --test`
 roda os mesmos arquivos direto, sem o pytest no meio.
 
+O harness novo é um workspace Cargo (Rust ≥ 1.88; job `rust` do CI):
+
+```bash
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+Os testes do cérebro usam um agente ACP **falso** (`crates/cerebro/src/bin/acp_falso.rs`): nenhum
+teste fala com agente, modelo, conta ou rede de verdade.
+
+## O cérebro: uma CLI de agente por ACP
+
+O Jarvis não integra provedor de modelo nenhum. Ele conversa, pelo
+[Agent Client Protocol](https://agentclientprotocol.com) (stdio), com uma CLI de agente que **você**
+instala e configura: [`opencode acp`](https://opencode.ai/docs/acp/) (padrão) ou
+`dsh --profile acp` ([DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness), em prévia).
+Os dois aceitam apontar para outros provedores — inclusive o Claude Agent SDK, se você o configurar
+por conta própria. Chave de API fica em variável de ambiente ou no chaveiro do sistema, nunca em
+arquivo do projeto.
+
+> **Aviso.** Cada provedor de modelo tem os seus termos de uso. Usar uma assinatura pessoal por
+> meio de uma CLI de terceiros, ou distribuir um app que faça isso, pode não ser permitido pelo
+> provedor: confira os termos do seu antes de configurar. O Jarvis não bloqueia nada; a escolha é
+> sua.
+
 ## O que ficou na árvore
 
+- `Cargo.toml`, `crates/cerebro/` — o harness novo: o `trait Cerebro`, o adaptador ACP persistente
+  e o agente ACP falso dos testes (ADR-0075);
 - `extensao/` — a extensão do navegador e o manifesto do host nativo (`extensao/host/`);
 - `src/jarvis/navegador/` — o host nativo, o cliente e o estado da ponte;
 - `src/jarvis/memoryd/` — o motor de memória; `schemas/memoria.sql` — o esquema dele;

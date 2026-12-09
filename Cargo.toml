@@ -1,0 +1,22 @@
+# Workspace do harness novo (ADR-0075, docs/estudos/harness-rust-tauri.md §9).
+[workspace]
+resolver = "3"
+members = ["crates/cerebro"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "Apache-2.0"
+repository = "https://github.com/SodreDev/jarvis-releases"
+
+[workspace.dependencies]
+async-trait = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1.47", features = ["io-util", "macros", "process", "rt", "rt-multi-thread", "sync", "time"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
