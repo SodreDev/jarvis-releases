@@ -1,0 +1,27 @@
+[package]
+name = "jarvis-app"
+description = "A janela do Jarvis: caixa de texto e a resposta do cérebro em streaming (fatia 1)"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.92"
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "jarvis"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+jarvis-cerebro = { path = "../../crates/cerebro" }
+serde.workspace = true
+tauri = { version = "2.13", features = [] }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

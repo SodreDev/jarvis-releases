@@ -62,7 +62,7 @@ jobs:
 
   rust:
     name: harness (Rust)
-    # O workspace Cargo do harness novo (ADR-0075). Os testes do cérebro usam um agente ACP FALSO
+    # O workspace Cargo do harness novo (ADR-0075): o cérebro e a janela. Os testes do cérebro usam um agente ACP FALSO
     # (crates/cerebro/src/bin/acp_falso.rs): nenhum agente, modelo, conta ou rede de verdade.
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -73,6 +73,12 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
           rustup default stable
+
+      # A janela (app/src-tauri) liga no WebKitGTK; só bibliotecas de compilação, nenhuma janela abre.
+      - name: bibliotecas do Tauri (WebKitGTK 4.1)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev
 
       - uses: Swatinem/rust-cache@v2
 

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jarvis</title>
+    <link rel="stylesheet" href="estilo.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>Jarvis</h1>
+      <span id="cerebro" class="discreto"></span>
+    </header>
+    <main>
+      <section id="resposta" aria-live="polite"></section>
+      <p id="estado" class="discreto" role="status"></p>
+    </main>
+    <form id="fala">
+      <label for="texto" class="oculto">Fale com o Jarvis</label>
+      <textarea id="texto" rows="2" placeholder="Fale com o Jarvis (Enter manda, Shift+Enter quebra a linha)" autofocus></textarea>
+      <div class="botoes">
+        <button type="submit" id="mandar">Mandar</button>
+        <button type="button" id="parar">Parar</button>
+      </div>
+    </form>
+  </body>
+</html>

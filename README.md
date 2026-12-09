@@ -33,7 +33,19 @@ cargo test --workspace
 ```
 
 Os testes do cérebro usam um agente ACP **falso** (`crates/cerebro/src/bin/acp_falso.rs`): nenhum
-teste fala com agente, modelo, conta ou rede de verdade.
+teste fala com agente, modelo, conta ou rede de verdade. A janela (`app/`, Tauri 2) precisa das
+bibliotecas do WebKitGTK 4.1 para compilar (no Fedora: `webkit2gtk4.1-devel`; no Ubuntu:
+`libwebkit2gtk-4.1-dev`).
+
+Para abrir a janela da fatia 1 (caixa de texto + resposta em streaming) com o cérebro que você
+configurou:
+
+```bash
+JARVIS_CEREBRO=opencode cargo run -p jarvis-app   # ou JARVIS_CEREBRO=dsh, ou a linha de comando de outro agente ACP
+```
+
+O agente roda em `~/.local/share/jarvis/sessao/` (ou `$XDG_DATA_HOME/jarvis/sessao/`), uma pasta só
+do Jarvis.
 
 ## O cérebro: uma CLI de agente por ACP
 
@@ -54,6 +66,7 @@ arquivo do projeto.
 
 - `Cargo.toml`, `crates/cerebro/` — o harness novo: o `trait Cerebro`, o adaptador ACP persistente
   e o agente ACP falso dos testes (ADR-0075);
+- `app/` — a janela Tauri 2 (`src-tauri/`) e o front estático (`ui/`);
 - `extensao/` — a extensão do navegador e o manifesto do host nativo (`extensao/host/`);
 - `src/jarvis/navegador/` — o host nativo, o cliente e o estado da ponte;
 - `src/jarvis/memoryd/` — o motor de memória; `schemas/memoria.sql` — o esquema dele;
