@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis.audio_io import VARIAVEL_CI
 from jarvis.barramento import uuid7
+
+# O nome que o antigo `jarvis.audio_io` usava (removido no recomeço, docs/recomeco.md).
+VARIAVEL_CI = "CI"
 
 
 @pytest.fixture

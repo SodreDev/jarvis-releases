@@ -1,111 +1,41 @@
 [project]
 name = "jarvis"
 version = "0.0.0"
-description = "Assistente pessoal desktop com voz bidirecional, Linux (Wayland e X11) e Windows"
+description = "Jarvis: o que sobrou da base Python (motor de memória e host nativo da extensão) durante o recomeço como harness em Rust/Tauri"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "SodreDev" }]
+# Recomeço (2026-12-09, docs/recomeco.md): o app, a voz, o barramento, a política e as
+# ferramentas saíram. Ficaram só o motor de memória (`jarvis.memoryd`) e o host nativo da
+# extensão (`jarvis.navegador`), com o mínimo de dependências para rodarem sozinhos.
 dependencies = [
-  # Validação de schema na borda do barramento (§3.1). MIT.
-  "jsonschema>=4.23,<5",
-  # Manifesto de capacidade em YAML (§4). MIT.
-  "pyyaml>=6.0,<7",
-  # AEC/NR/AGC do `audio-io` (cartão F1-04). BSD-3, com roda para Linux e Windows em
-  # CPython 3.12 — o que os candidatos do cartão NÃO tinham: `webrtc-audio-processing` no
-  # PyPI parou em 2018 (sem roda para 3.12, nem Windows) e `speexdsp` só tem sdist e faz
-  # supressão de ruído, não AEC. Por isso a cadeia é nossa, em numpy.
+  # Vetores do índice e do grafo sintético da memória. BSD-3.
   "numpy>=2.1,<3",
-  # Cifra do bruto da memória antes da primeira gravação de conversa (ADR-0026, regra 6):
-  # Fernet (AES-128-CBC + HMAC-SHA256). `Apache-2.0 OR BSD-3-Clause`, conferido no PyPI em
-  # 2026-10-16. Já vinha no lock por baixo do keyring (SecretStorage), mas só no Linux: direto
-  # aqui para o Windows ter a mesma cifra (P11).
+  # Cifra do bruto da memória (ADR-0026, regra 6): Fernet. `Apache-2.0 OR BSD-3-Clause`.
   "cryptography>=46,<51",
 ]
 
 [dependency-groups]
-# Só para os harness de medição (cartões F0-04 e F0-05). NÃO entra no CI nem no produto:
-# instalar com `uv sync --group medicao`. A decisão D1 (linguagem do núcleo) é o que define
-# o que vira dependência de verdade.
-medicao = [
-  "onnxruntime>=1.20,<2",
-  # O candidato que perdeu a §8.1 (fatia 7): fica só para o harness poder ser repetido.
-  # Apache-2.0, conferido no PyPI em 2026-10-16.
-  "chromadb>=1.5,<2",
-]
-# Só para gerar o corpus sintético (cartão F1-02): a voz piper é um .onnx lido pelo
-# onnxruntime (MIT) e a reamostragem 22 050 → 16 000 Hz é numpy (BSD-3). NÃO entra no CI nem
-# no produto: `uv sync --group corpus`. O fonemizador (espeak-ng, GPL-3.0) é binário do
-# sistema e está registrado em licenses/ferramentas-externas.toml como fora do produto.
-corpus = [
-  "onnxruntime>=1.20,<2",
-]
-# Só para medir o ASR (cartão F1-06): runtime do whisper em CTranslate2. NÃO entra no CI nem
-# no produto — a escolha do ASR do v1 é do F1-16, depois do WER em voz real.
-# faster-whisper MIT, ctranslate2 MIT, tokenizers Apache-2.0, av BSD-3 (FFmpeg LGPL).
-asr = [
-  "faster-whisper>=1.1,<2",
-]
 dev = [
   "mypy>=1.14,<2",
   "pytest>=8.3,<9",
   "ruff>=0.9,<1",
-  "types-jsonschema>=4.23,<5",
-  "types-pyyaml>=6.0,<7",
 ]
-# Caminho de voz **local** do aplicativo (ADR-0016 opção B, ADR-0017): voz do piper lida pelo
-# onnxruntime (MIT) e fonemização pt-BR por `epitran` (MIT) — sem espeak-ng, sem GPL. NÃO entra
-# no CI: `uv sync --group voz`. O CI roda com o motor paramétrico, que não tem fonema.
-voz = [
-    "epitran>=1.35,<2",
-    "onnxruntime>=1.20,<2",
-]
-# Motor de TTS do Edge (ADR-0017): **extra isolado**, LGPL-3.0, que o portão recusa por
-# padrão (o serviço não publica termos). Só é instalado por quem vai testá-lo, nunca é
-# dependência do produto e nunca é distribuído junto. Precisa também do ffmpeg do sistema,
-# porque o serviço só devolve MP3.
-edge = [
-    "edge-tts>=7.3,<8",
-]
-# A janela do aplicativo (ADR-0019): Qt 6 por PySide6, só linkagem dinâmica, sem alterar o
-# Qt. `PySide6-Essentials` em vez do `PySide6` inteiro porque o produto usa QtWidgets, QtGui,
-# QtCore e QtSvg — os extras (WebEngine, 3D, Charts) não entram no pacote nem no disco do dono.
-# Fixado em 6.9.x porque a partir de 6.10 a roda do Linux é `manylinux_2_34`: subir de versão
-# subiria o piso de glibc de 2.28 (Debian 10+, Ubuntu 18.10+, RHEL 8+) para 2.34 (Debian 12+,
-# Ubuntu 22.04+), e isso é decisão de alcance, não de gosto — ver ADR-0019.
-# `keyring` (MIT) guarda a chave de API no chaveiro do SO pelo Secret Service (libsecret,
-# KWallet), via `SecretStorage` (BSD-3) e `jeepney` (MIT): nenhuma delas é copyleft.
-gui = [
-    "PySide6-Essentials>=6.9.3,<6.10",
-    "keyring>=25.6,<26",
-    # Cliente D-Bus do portal de atalhos globais (ADR-0021). Já vinha por baixo do keyring.
-    "jeepney>=0.9,<1; sys_platform == 'linux'",
-    "segno>=1.6,<2",
-]
-# Abertura de dispositivo real de áudio no aplicativo de teste (`jarvis-voz`): sounddevice
-# (MIT) sobre PortAudio (MIT com pedidos não vinculantes). No Linux o PortAudio é biblioteca
-# do **sistema** e não vem na roda do PyPI — ver docs/COMO-TESTAR.md. NÃO entra no CI, que
-# tem `CI=1` e por isso não abre placa de som nem por acidente (F1-01).
-dispositivo = [
-    "sounddevice>=0.5,<1",
-]
-# A memória que lembra sozinha (fatia 7): índice vetorial embutido (LanceDB, Apache-2.0,
-# escolhido pela medição da §8.1 — docs/medicoes/f3-01-indice.md) e o embedding local
+# O motor de memória de verdade: índice vetorial embutido (LanceDB, Apache-2.0, escolhido pela
+# medição da §8.1 — docs/medicoes/f3-01-indice.md), o embedding local
 # (`intfloat/multilingual-e5-small`, MIT, lido pelo onnxruntime, MIT, com o tokenizador do
-# próprio modelo pelo `tokenizers`, Apache-2.0). Licenças conferidas no PyPI em 2026-10-16;
-# `pyarrow` (Apache-2.0) vem por baixo do LanceDB. Entra no pacote e no CI.
+# próprio modelo pelo `tokenizers`, Apache-2.0) e o `keyring` (MIT), onde mora a chave do cofre.
+# `pyarrow` (Apache-2.0) vem por baixo do LanceDB. Entra no CI.
 memoria = [
-    "lancedb>=0.40,<1",
-    "onnxruntime>=1.20,<2",
-    "tokenizers>=0.21,<1",
+  "lancedb>=0.40,<1",
+  "onnxruntime>=1.20,<2",
+  "tokenizers>=0.21,<1",
+  "keyring>=25.6,<26",
 ]
 
 [project.scripts]
-# A janela (ADR-0019): `uv run jarvis`. É o que o ícone e o menu de aplicativos abrem.
-jarvis = "jarvis.gui.principal:main"
-# O aplicativo de teste do dono no terminal (ADR-0017, ADR-0018): `uv run jarvis-voz`.
-jarvis-voz = "jarvis.voz.cli:main"
 # O host nativo da extensão (ADR-0027). No repositório, `uv run jarvis-native-host --instalar`
 # registra o host deste código no Firefox, Chrome, Chromium, Brave, Edge e Vivaldi do usuário.
 jarvis-native-host = "jarvis.navegador.host:main"
@@ -118,15 +48,12 @@ build-backend = "hatchling.build"
 packages = ["src/jarvis"]
 
 [tool.uv]
-# A versão do núcleo é a decisão D1 (SPEC §2, cartão F0-04). Até lá: 3.12 fixo,
-# com a fronteira do barramento em arquivos de dados (schemas/) para que uma
-# reimplementação em outra linguagem use o mesmo contrato sem tradução.
 required-version = ">=0.5"
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tools", "tests"]
+src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = [
@@ -136,9 +63,9 @@ select = [
   "UP",        # pyupgrade
   "B",         # bugbear
   "SIM",       # simplify
-  "ANN",       # anotações obrigatórias (tipos fechados, SPEC §3)
-  "S",         # bandit: barra shell irrestrito e exec (SPEC §4, proibição de canivete suíço)
-  "PTH",       # pathlib em vez de os.path (portabilidade, P11)
+  "ANN",       # anotações obrigatórias
+  "S",         # bandit
+  "PTH",       # pathlib em vez de os.path
   "RUF",
 ]
 ignore = [
@@ -149,57 +76,25 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Os testes podem usar subprocess para provar os portões (lint, licença, epoch).
-# S311: o áudio de teste do F1-01 sai de `random.Random(semente)` — determinismo, não
-# criptografia. A proibição que importa (shell, exec) continua valendo nos testes.
 "tests/*" = ["S603", "S404", "S607", "S311"]
-"tools/*" = ["S603", "S404"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["src", "tools", "tests"]
+files = ["src", "tests"]
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 
-# onnxruntime não publica stubs e só existe nos grupos opcionais (`medicao`, `corpus`, `voz`),
-# que o CI não instala. numpy virou dependência do produto na F1-04 e traz os próprios tipos,
-# por isso saiu desta lista. `epitran` e `edge_tts` entram pelo mesmo motivo: extra opcional
-# sem `py.typed`, importado dentro do método que precisa dele. `jeepney` (portal de atalhos,
-# ADR-0021) também não publica tipos. `omnivoice` e `torch` nem existem no ambiente do projeto:
-# moram no venv isolado do motor de uso pessoal (ADR-0039), e só o trabalhador de `tools/` os
-# importa, dentro da função — a porta de licença falha se entrarem como dependência.
+# onnxruntime e pyarrow não publicam stubs.
 [[tool.mypy.overrides]]
 module = [
-  "omnivoice",
-  "omnivoice.*",
-  "torch",
-  "torch.*",
   "onnxruntime",
   "onnxruntime.*",
-  "faster_whisper",
-  "faster_whisper.*",
-  "ctranslate2",
-  "ctranslate2.*",
-  "epitran",
-  "epitran.*",
-  "edge_tts",
-  "edge_tts.*",
-  "sounddevice",
-  "jeepney",
-  "jeepney.*",
   "pyarrow",
   "pyarrow.*",
-  "chromadb",
-  "chromadb.*",
 ]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers --strict-config"
-markers = [
-  # Cartão F1-11: a suíte de cancelamento é o aceite (b) da F1 e roda como portão próprio no
-  # `tools/verificar.py`, para virar regressão em vez de evento único.
-  "cancelamento: suíte de cancelamento em 20 pontos (cartão F1-11)",
-]

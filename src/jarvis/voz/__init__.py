@@ -23,36 +23,14 @@ from jarvis.voz.interface import (
     cancelado_por_epoch,
     nunca_cancelado,
 )
-from jarvis.voz.registro import (
-    ARQUIVO_MOTORES,
-    CAMPOS_DE_NUVEM,
-    Falta,
-    Motor,
-    MotorRecusado,
-    conferir,
-    exigir_motor,
-    ler_motores,
-    motor_registrado,
-    motores_de,
-)
 
 __all__ = [
-    "ARQUIVO_MOTORES",
-    "CAMPOS_DE_NUVEM",
     "IDIOMA_PADRAO",
     "Cancelado",
-    "Falta",
     "Hipotese",
-    "Motor",
     "MotorDeAsr",
     "MotorDeTts",
-    "MotorRecusado",
     "Onde",
     "cancelado_por_epoch",
-    "conferir",
-    "exigir_motor",
-    "ler_motores",
-    "motor_registrado",
-    "motores_de",
     "nunca_cancelado",
 ]

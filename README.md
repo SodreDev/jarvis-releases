@@ -1,5 +1,12 @@
 # J.A.R.V.I.S
 
+> **Recomeço (2026-12-09).** A base Python/Qt descrita abaixo foi removida desta árvore: o app, a
+> voz, o barramento, a política, as capacidades e as ferramentas. Ficaram a extensão do navegador
+> (`extensao/`), o host nativo dela e o motor de memória (`src/jarvis/memoryd`). O Jarvis recomeça
+> como harness em Rust/Tauri sobre uma CLI de agente — ver [`docs/recomeco.md`](docs/recomeco.md) e
+> [`docs/estudos/harness-rust-tauri.md`](docs/estudos/harness-rust-tauri.md). O texto abaixo é
+> histórico; a última versão da base antiga é o commit `a1ef225`.
+
 Assistente pessoal de desktop com voz bidirecional, **Linux (Wayland e X11) e Windows desde a F0**.
 Reescrita do zero; o código antigo é referência histórica fora deste repositório.
 

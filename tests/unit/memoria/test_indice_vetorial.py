@@ -13,7 +13,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from tools.harness_indice import _onde_esta
 
 from jarvis.memoryd.embedding import PASTA_DO_MODELO, EmbedderDeTeste, EmbedderE5
 from jarvis.memoryd.indice import ItemDoIndice
@@ -122,3 +121,32 @@ def test_e5_local_aproxima_o_que_e_parecido_em_portugues() -> None:
         return sum(x * y for x, y in zip(a, b, strict=True))
 
     assert cosseno(consulta, certa) > cosseno(consulta, errada)
+
+
+# Copiado de `tools/harness_indice.py` (removido no recomeço, docs/recomeco.md).
+def _onde_esta(pasta: Path, vetor: Sequence[float]) -> list[str]:
+    """Arquivos que ainda guardam o vetor: os 16 primeiros floats, como vieram **ou**
+    renormalizados (o Chroma normaliza no espaço cosseno, com arredondamento próprio), com
+    tolerância de 1e-6 e em qualquer alinhamento de 4 bytes."""
+    cru = np.asarray(vetor, np.float32)
+    agulhas = [cru[:16], (cru / np.linalg.norm(cru)).astype(np.float32)[:16]]
+    achados = []
+    for arquivo in sorted(p for p in pasta.rglob("*") if p.is_file()):
+        dados = arquivo.read_bytes()
+        if any(_contem(dados, desvio, agulha) for desvio in range(4) for agulha in agulhas):
+            achados.append(arquivo.relative_to(pasta).as_posix())
+    return achados
+
+
+def _contem(dados: bytes, desvio: int, agulha: np.ndarray) -> bool:
+    util = (len(dados) - desvio) // 4
+    if util < len(agulha):
+        return False
+    valores = np.frombuffer(dados, np.float32, count=util, offset=desvio)
+    with np.errstate(invalid="ignore", over="ignore"):  # bytes quaisquer viram NaN/inf
+        candidatos = np.flatnonzero(np.abs(valores - agulha[0]) < 1e-6)
+    return any(
+        i + len(agulha) <= len(valores)
+        and np.allclose(valores[i : i + len(agulha)], agulha, atol=1e-6, rtol=0)
+        for i in candidatos
+    )
