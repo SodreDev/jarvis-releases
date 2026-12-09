@@ -34,8 +34,10 @@ Também saíram do `pyproject.toml`: os scripts `jarvis` e `jarvis-voz`, os grup
 `edge`, `asr`, `corpus`, `medicao`, `dispositivo`, e as dependências `jsonschema` e `pyyaml`. O
 `uv.lock` foi regenerado.
 
-`dist-teste/` (os pacotes `.deb`, `.rpm` e AppImage de teste, ~2,5 GB) nunca esteve no git
-(`.git/info/exclude`); foi apagado do disco com a ferramenta `descartar`.
+`dist-teste/` (os pacotes de teste da base antiga) nunca esteve no git (`.git/info/exclude`).
+A ferramenta de faxina `descartar` apagou os três pacotes (`.AppImage`, `.deb`, `.rpm`: 1,2 GB) e
+**recusou** `AppDir/` (1,2 GB), `trabalho/` (108 MB), `ferramentas/` (39 MB) e `nativo/`, por não
+terem cara de build: ficam no disco até o dono decidir.
 
 ## O que ficou, e por quê
 
