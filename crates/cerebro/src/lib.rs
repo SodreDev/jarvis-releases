@@ -97,6 +97,11 @@ impl Turno {
         self.eventos.recv().await
     }
 
+    /// O próximo evento que já chegou, sem esperar.
+    pub fn ja_chegou(&mut self) -> Option<Evento> {
+        self.eventos.try_recv().ok()
+    }
+
     /// Lê até o fim: o texto da resposta, junto, e o último evento (`Fim` ou `Caiu`).
     pub async fn ate_o_fim(mut self) -> (String, Option<Evento>) {
         let mut texto = String::new();

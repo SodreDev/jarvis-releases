@@ -87,6 +87,9 @@ pub struct Acp {
     turno_corrente: Mutex<Option<TurnoCorrente>>,
 }
 
+/// O turno que corre (ou o último). Fica no lugar até outro turno começar: quem interrompe espera
+/// pelo `acabou` dele, e um `acabou` já verdadeiro devolve na hora.
+#[derive(Clone)]
 struct TurnoCorrente {
     sessao: Arc<Sessao>,
     acabou: watch::Receiver<bool>,
@@ -148,7 +151,12 @@ impl Cerebro for Acp {
         blocos.push(bloco_de_texto(texto));
 
         let (tx, rx) = mpsc::unbounded_channel();
-        *trava(&sessao.transporte.turno) = Some(tx);
+        // O canal leva a identidade do turno: o fim de um turno velho nunca fecha o de um novo.
+        let meu = sessao
+            .transporte
+            .proximo_turno
+            .fetch_add(1, Ordering::SeqCst);
+        *trava(&sessao.transporte.turno) = Some((meu, tx));
         let resposta = match sessao
             .transporte
             .pedir(
@@ -159,7 +167,7 @@ impl Cerebro for Acp {
         {
             Ok(r) => r,
             Err(e) => {
-                trava(&sessao.transporte.turno).take();
+                tirar_se_for(&sessao.transporte.turno, meu);
                 return Err(e);
             }
         };
@@ -182,7 +190,7 @@ impl Cerebro for Acp {
                 // Caiu: quem lê a saída já mandou `Evento::Caiu` ao turno.
                 Ok(Err(FalhaRpc::Caiu(_))) | Err(_) => None,
             };
-            let tx = trava(&transporte.turno).take();
+            let tx = tirar_se_for(&transporte.turno, meu);
             if let (Some(tx), Some(fim)) = (tx, fim) {
                 let _ = tx.send(Evento::Fim(fim));
             }
@@ -192,7 +200,8 @@ impl Cerebro for Acp {
     }
 
     async fn interromper(&self) -> Result<(), ErroDoCerebro> {
-        let Some(corrente) = self.turno_corrente().take() else {
+        // Sem `take()`: todo chamador (o Parar, a fala nova) espera o MESMO turno acabar.
+        let Some(corrente) = self.turno_corrente().clone() else {
             return Ok(());
         };
         let mut acabou = corrente.acabou.clone();
@@ -220,6 +229,7 @@ impl Cerebro for Acp {
 
     async fn encerrar(&self) {
         let _ = self.interromper().await;
+        self.turno_corrente().take();
         let Some(sessao) = self.sessao.lock().await.take() else {
             return;
         };
@@ -325,7 +335,8 @@ enum FalhaRpc {
 type Resposta = Result<Value, FalhaRpc>;
 type Pendentes = Arc<Mutex<HashMap<u64, oneshot::Sender<Resposta>>>>;
 type Entrada = Arc<tokio::sync::Mutex<Option<ChildStdin>>>;
-type SaidaDoTurno = Arc<Mutex<Option<mpsc::UnboundedSender<Evento>>>>;
+/// O canal do turno em andamento, com a identidade dele.
+type SaidaDoTurno = Arc<Mutex<Option<(u64, mpsc::UnboundedSender<Evento>)>>>;
 
 /// O processo do agente e o JSON-RPC sobre a entrada e a saída dele.
 struct Transporte {
@@ -334,6 +345,7 @@ struct Transporte {
     proximo_id: AtomicU64,
     /// Para onde vão os `session/update` (o turno em andamento).
     turno: SaidaDoTurno,
+    proximo_turno: AtomicU64,
     morreu: watch::Receiver<bool>,
     grupo: Arc<GrupoDoProcesso>,
     /// Por que o Jarvis matou o processo (vira o detalhe do `Evento::Caiu`).
@@ -411,7 +423,7 @@ impl Transporte {
                     }
                 });
                 let _ = morreu_tx.send(true);
-                if let Some(tx) = trava(&turno).take() {
+                if let Some((_, tx)) = trava(&turno).take() {
                     let _ = tx.send(Evento::Caiu(detalhe.clone()));
                 }
                 let pendentes: Vec<_> = trava(&pendentes).drain().collect();
@@ -426,6 +438,7 @@ impl Transporte {
             pendentes,
             proximo_id: AtomicU64::new(0),
             turno,
+            proximo_turno: AtomicU64::new(0),
             morreu,
             grupo,
             motivo_da_morte,
@@ -550,7 +563,7 @@ async fn tratar(msg: Value, entrada: &Entrada, pendentes: &Pendentes, turno: &Sa
             else {
                 return;
             };
-            if let Some(tx) = trava(turno).as_ref() {
+            if let Some((_, tx)) = trava(turno).as_ref() {
                 let _ = tx.send(ev);
             }
         }
@@ -632,6 +645,16 @@ fn mcp_do_acp(servidores: &[ServidorMcp]) -> Value {
             } => json!({ "type": "http", "name": nome, "url": url, "headers": pares(cabecalhos) }),
         })
         .collect()
+}
+
+/// Tira o canal do turno `meu`, e só ele.
+fn tirar_se_for(turno: &SaidaDoTurno, meu: u64) -> Option<mpsc::UnboundedSender<Evento>> {
+    let mut guarda = trava(turno);
+    if guarda.as_ref().is_some_and(|(id, _)| *id == meu) {
+        guarda.take().map(|(_, tx)| tx)
+    } else {
+        None
+    }
 }
 
 fn trava<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {

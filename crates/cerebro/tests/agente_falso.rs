@@ -249,6 +249,67 @@ async fn duas_falas_ao_mesmo_tempo_nao_misturam_os_turnos() {
     c.encerrar().await;
 }
 
+/// Revisão de 2026-12-09: o Parar e uma fala nova logo depois. A fala nova não pode sair cortada
+/// nem roubar o fim do turno parado.
+#[tokio::test]
+async fn parar_e_falar_logo_depois_nao_corta_a_fala_nova() {
+    let b = banco();
+    let c = std::sync::Arc::new(Acp::new(config(&b, &[])));
+    for _ in 0..5 {
+        let lenta = format!("#devagar {}", "a".repeat(400));
+        let mut velho = c.falar(&lenta).await.expect("falar");
+        assert!(matches!(
+            tokio::time::timeout(PRAZO, velho.proximo()).await,
+            Ok(Some(Evento::Texto(_)))
+        ));
+        let parar = {
+            let c = c.clone();
+            tokio::spawn(async move { c.interromper().await })
+        };
+        tokio::time::sleep(Duration::from_millis(3)).await;
+        let nova = "b".repeat(50);
+        let (texto, fim) = falar_ate_o_fim(&c, &nova).await;
+        assert_eq!(texto, nova, "a fala nova saiu cortada");
+        assert_eq!(fim, Some(Evento::Fim(Parada::FimDoTurno)));
+        tokio::time::timeout(PRAZO, parar)
+            .await
+            .expect("o Parar não voltou")
+            .expect("tarefa do Parar")
+            .expect("interromper");
+        let (resto, fim) = tokio::time::timeout(PRAZO, velho.ate_o_fim())
+            .await
+            .expect("o turno parado não acabou");
+        assert!(!resto.contains('b'), "o turno parado recebeu texto do novo");
+        assert_eq!(fim, Some(Evento::Fim(Parada::Cancelado)));
+    }
+    c.encerrar().await;
+}
+
+/// O Parar espera o turno acabar, mesmo quando outro Parar chegou antes.
+#[tokio::test]
+async fn dois_parar_ao_mesmo_tempo_esperam_o_fim_do_turno() {
+    let b = banco();
+    let c = Acp::new(config(&b, &[]));
+    let mut turno = c
+        .falar(&format!("#devagar {}", "z".repeat(400)))
+        .await
+        .expect("falar");
+    assert!(matches!(
+        tokio::time::timeout(PRAZO, turno.proximo()).await,
+        Ok(Some(Evento::Texto(_)))
+    ));
+    let (r1, r2) = tokio::join!(c.interromper(), c.interromper());
+    r1.expect("primeiro Parar");
+    r2.expect("segundo Parar");
+    // Os dois voltaram: o turno já acabou, o fim está no canal.
+    let mut ultimo = None;
+    while let Some(ev) = turno.ja_chegou() {
+        ultimo = Some(ev);
+    }
+    assert_eq!(ultimo, Some(Evento::Fim(Parada::Cancelado)));
+    c.encerrar().await;
+}
+
 #[tokio::test]
 async fn reinicia_depois_que_o_agente_morre() {
     let b = banco();
