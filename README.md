@@ -10,7 +10,7 @@
 ## Como rodar tudo
 
 Os comandos abaixo são os do CI (`.github/workflows/ci.yml`, job `verificacao`, só Linux). Pré-requisitos:
-[uv](https://docs.astral.sh/uv/) (ele baixa o Python 3.12 do projeto) e Node 22 para os testes da extensão.
+[uv](https://docs.astral.sh/uv/) (Python ≥ 3.12: o uv acha ou baixa um) e Node 22 para os testes da extensão.
 
 ```bash
 uv sync --frozen --group dev --group memoria
@@ -28,8 +28,13 @@ roda os mesmos arquivos direto, sem o pytest no meio.
 
 - `extensao/` — a extensão do navegador e o manifesto do host nativo (`extensao/host/`);
 - `src/jarvis/navegador/` — o host nativo, o cliente e o estado da ponte;
-- `src/jarvis/memoryd/` — o motor de memória (`schemas/memoria.sql`);
-- `tests/` — a suíte desses pedaços; `docs/` — SPEC, ADRs e estudos.
+- `src/jarvis/memoryd/` — o motor de memória; `schemas/memoria.sql` — o esquema dele;
+- `src/jarvis/barramento/` (envelope), `src/jarvis/politica/` (política de memória),
+  `src/jarvis/social/` (redes sociais), `src/jarvis/voz/` (interface de voz), mais `dados.py` e `posix.py`;
+- `tests/` — a suíte desses pedaços (`tests/unit/{memoria,navegador,social}`);
+- `docs/` — SPEC, ADRs, estudos, medições e handoffs; `corpus/` e `medicao/` — dados de medição;
+- `licenses/`, `LICENSE` e `NOTICE` — licenças; `pyproject.toml` e `uv.lock` — dependências;
+- `.github/workflows/ci.yml` — o CI.
 
 ## Histórico (a1ef225)
 

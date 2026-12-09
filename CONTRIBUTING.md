@@ -25,8 +25,9 @@ Do contrato de capacidade (SPEC §4) e dos princípios P1, P2, P6 e P12:
    mediana e p95. Estimativa vai marcada como **[SUPOSIÇÃO]** e com o teste que a confirma.
 9. **Licença é requisito** (ADR-0011): dependência ou modelo com cláusula não comercial ou
    "research only" não entra. (A porta de licença automática era da base antiga; hoje a conferência é na revisão.)
-10. **Portável desde o primeiro commit** (P11): o que não roda em Linux **e** Windows não fecha
-    tarefa. Caminho com `pathlib`, nada de dependência de X11 ou de systemd no caminho crítico.
+10. **Linux é o sistema validado** (docs/recomeco.md): o CI só confere Linux e o Windows está fora
+    da matriz (o host nativo usa socket Unix). Prefira `pathlib` para caminhos e evite depender de
+    X11 ou de systemd no caminho crítico, mas isso é orientação: não se exige o que o CI não confere.
 
 ## Antes de abrir o patch
 
