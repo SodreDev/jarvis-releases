@@ -1,0 +1,234 @@
+
+##### list_pages {}  (1534 ms)
+## Pages
+1: about:blank [selected]
+
+##### navigate_page {"pageId":1,"type":"url","url":"http://127.0.0.1:18765/index.html"}  (361 ms)
+Successfully navigated to http://127.0.0.1:18765/index.html.
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html) [selected]
+## Console errors during this call
+msgid=3 [error] Failed to load resource: the server responded with a status of 404 (File not found) (0 args)
+
+##### take_snapshot {"pageId":1,"filePath":"dt-snap.txt"}  (64 ms)
+Saved snapshot to <scratchpad>/mcpc/dt-snap.txt.
+
+##### fill_form {"pageId":1,"elements":[{"uid":"1_14","value":"Ana Teste"},{"uid":"1_16","value":"Portugal"},{"uid":"1_19","value":"true"}]}  (532 ms)
+Successfully filled out the form
+
+##### evaluate_script {"pageId":1,"function":"() => ({nome: document.getElementById('nome').value, pais: document.getElementById('pais').value, ok: document.querySelector('[name=ok]').checked})"}  (223 ms)
+Script ran on page and returned:
+```json
+{"nome":"Ana Teste","pais":"pt","ok":true}
+```
+
+##### click {"pageId":1,"uid":"1_26"}  (305 ms)
+Successfully clicked on the element
+Page navigated to http://127.0.0.1:18765/rota-spa within the same document.
+
+##### list_pages {}  (8 ms)
+## Pages
+1: SPA mudou o título (http://127.0.0.1:18765/rota-spa) [selected]
+
+##### click {"pageId":1,"uid":"1_27"}  (285 ms)
+Successfully clicked on the element
+
+##### list_pages {}  (7 ms)
+## Pages
+1: SPA mudou o título (http://127.0.0.1:18765/rota-spa) [selected]
+
+##### wait_for {"pageId":1,"text":["pronto-tardio"],"timeout":5000}  (1358 ms)
+Element matching one of ["pronto-tardio"] found.
+## Latest page snapshot
+uid=1_0 RootWebArea "Título tardio" url="http://127.0.0.1:18765/rota-spa"
+  uid=1_1 heading "Página de teste do estudo" level="1"
+  uid=1_2 "O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora"
+  uid=1_3 navigation
+    uid=1_4 link "Ir para outra" url="http://127.0.0.1:18765/outra.html"
+    uid=1_6 " "
+    uid=1_7 link "Sem título" url="http://127.0.0.1:18765/semtitulo.html"
+    uid=1_9 " "
+    uid=1_10 link "Lista virtual" url="http://127.0.0.1:18765/lista.html"
+  uid=1_12 form
+    uid=1_13 "Nome completo"
+    uid=1_14 textbox "Nome completo" value="Ana Teste"
+    uid=1_15 "País"
+    uid=1_16 combobox "País" expandable haspopup="menu" value="Portugal"
+      uid=1_17 option "Brasil"
+      uid=1_18 option "Portugal" selected
+    uid=1_19 checkbox "Aceito" checked
+    uid=1_20 textbox "Senha"
+    uid=1_21 button "Enviar formulário"
+  uid=1_22 button "Abrir alerta"
+  uid=1_23 button "Abrir confirm"
+  uid=1_24 button "Gerar logs"
+  uid=1_25 button "Chamar API"
+  uid=1_26 button "SPA push"
+  uid=1_27 button "Título tardio" focusable focused
+  uid=1_28 link "Abrir popup/nova aba" url="http://127.0.0.1:18765/outra.html"
+  uid=1_30 button "window.open popup"
+  uid=2_0 "pronto-tardio"
+  uid=1_32 heading "Shadow DOM" level="2"
+  uid=1_33 button "Botão no shadow ABERTO"
+  uid=1_34 textbox "campo shadow aberto"
+  uid=1_35 button "Botão no shadow FECHADO"
+  uid=1_36 heading "iframes" level="2"
+  uid=1_37 Iframe "iframe mesma origem"
+    uid=1_38 RootWebArea "Título do iframe" url="http://127.0.0.1:18765/frame.html"
+      uid=1_39 "Dentro do iframe "
+      uid=1_40 "http://127.0.0.1:18765"
+      uid=1_41 button "Botão do iframe"
+      uid=1_42 textbox "campo do iframe"
+  uid=1_43 Iframe "iframe outra origem"
+    uid=1_44 RootWebArea "Título do iframe" url="http://127.0.0.1:18766/frame.html"
+      uid=1_45 "Dentro do iframe "
+      uid=1_46 "http://127.0.0.1:18766"
+      uid=1_47 button "Botão do iframe"
+      uid=1_48 textbox "campo do iframe"
+  uid=1_49 Iframe "srcdoc"
+    uid=1_50 RootWebArea "t-srcdoc" url="about:srcdoc"
+      uid=1_51 button "botão no srcdoc"
+
+
+##### list_pages {}  (3 ms)
+## Pages
+1: Título tardio (http://127.0.0.1:18765/rota-spa) [selected]
+
+##### click {"pageId":1,"uid":"1_24"}  (286 ms)
+Successfully clicked on the element
+## Console errors during this call
+msgid=6 [error] ERRO-clique (1 args)
+msgid=7 [error] Uncaught Error: exc-assincrona (0 args)
+
+##### list_console_messages {"pageId":1,"includeStackTraces":true}  (56 ms)
+## Console messages
+Showing 1-7 of 7 (Page 1 of 1).
+msgid=1 [issue] A form field element should have an id or name attribute (count: 3)
+msgid=2 [verbose] [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) %o (0 args)
+msgid=3 [error] Failed to load resource: the server responded with a status of 404 (File not found) (0 args)
+msgid=4 [log] LOG-clique (1 args)
+  at onclick (index.html:15:175)
+msgid=5 [warn] AVISO-clique (1 args)
+  at onclick (index.html:15:201)
+msgid=6 [error] ERRO-clique (1 args)
+  at onclick (index.html:15:230)
+msgid=7 [error] Uncaught Error: exc-assincrona (0 args)
+  at  (index.html:15:273)
+  --- setTimeout -------------------------
+  at onclick (index.html:15:251)
+Note: stack trace line and column numbers use 1-based indexing
+
+##### click {"pageId":1,"uid":"1_25"}  (282 ms)
+Successfully clicked on the element
+## Console errors during this call
+msgid=8 [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (0 args)
+
+##### list_network_requests {"pageId":1}  (6 ms)
+## Network requests
+Showing 1-6 of 6 (Page 1 of 1).
+reqid=1 GET http://127.0.0.1:18765/index.html [200]
+reqid=2 GET http://127.0.0.1:18765/frame.html [200]
+reqid=3 GET http://127.0.0.1:18766/frame.html [200]
+reqid=4 GET http://127.0.0.1:18765/favicon.ico [404]
+reqid=5 GET http://127.0.0.1:18765/api/dados.json?x=1 [200]
+reqid=6 GET http://127.0.0.1:18765/api/falha [500]
+
+##### get_network_request {"pageId":1,"reqid":5}  (9 ms)
+## Request http://127.0.0.1:18765/api/dados.json?x=1
+Status: 200
+### Request Headers
+- sec-ch-ua-platform:"Linux"
+- referer:http://127.0.0.1:18765/rota-spa
+- user-agent:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+- sec-ch-ua:"Not.A/Brand";v="24", "Chromium";v="158"
+- sec-ch-ua-mobile:?0
+- accept:*/*
+- accept-encoding:gzip, deflate, br, zstd
+- accept-language:pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7
+- connection:keep-alive
+- host:127.0.0.1:18765
+- sec-fetch-dest:empty
+- sec-fetch-mode:cors
+- sec-fetch-site:same-origin
+### Response Headers
+- content-length:23
+- content-type:application/json
+- date:Wed, 09 Dec 2026 16:48:57 GMT
+- last-modified:Wed, 09 Dec 2026 16:46:26 GMT
+- server:SimpleHTTP/0.6 Python/3.14.10
+### Response Body
+{"ok":true,"valor":42}
+
+
+##### click {"pageId":1,"uid":"1_28"}  (311 ms)
+Successfully clicked on the element
+## Opened pages
+2: Outra página (http://127.0.0.1:18765/outra.html)
+
+##### list_pages {}  (9 ms)
+## Pages
+1: Título tardio (http://127.0.0.1:18765/rota-spa) [selected]
+2: Outra página (http://127.0.0.1:18765/outra.html)
+
+##### click {"pageId":1,"uid":"1_30"}  (330 ms)
+Successfully clicked on the element
+## Opened pages
+3: Outra página (http://127.0.0.1:18765/outra.html)
+
+##### list_pages {}  (4 ms)
+## Pages
+1: Título tardio (http://127.0.0.1:18765/rota-spa) [selected]
+2: Outra página (http://127.0.0.1:18765/outra.html)
+3: Outra página (http://127.0.0.1:18765/outra.html)
+
+##### take_snapshot {"pageId":1}  (28 ms)
+## Latest page snapshot
+uid=1_0 RootWebArea "Título tardio" url="http://127.0.0.1:18765/rota-spa"
+  uid=1_1 heading "Página de teste do estudo" level="1"
+  uid=1_2 "O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora"
+  uid=1_3 navigation
+    uid=1_4 link "Ir para outra" url="http://127.0.0.1:18765/outra.html"
+    uid=1_6 " "
+    uid=1_7 link "Sem título" url="http://127.0.0.1:18765/semtitulo.html"
+    uid=1_9 " "
+    uid=1_10 link "Lista virtual" url="http://127.0.0.1:18765/lista.html"
+  uid=1_12 form
+    uid=1_13 "Nome completo"
+    uid=1_14 textbox "Nome completo" value="Ana Teste"
+    uid=1_15 "País"
+    uid=1_16 combobox "País" expandable haspopup="menu" value="Portugal"
+      uid=1_17 option "Brasil"
+      uid=1_18 option "Portugal" selected
+    uid=1_19 checkbox "Aceito" checked
+    uid=1_20 textbox "Senha"
+    uid=1_21 button "Enviar formulário"
+  uid=1_22 button "Abrir alerta"
+  uid=1_23 button "Abrir confirm"
+  uid=1_24 button "Gerar logs"
+  uid=1_25 button "Chamar API"
+  uid=1_26 button "SPA push"
+  uid=1_27 button "Título tardio"
+  uid=1_28 link "Abrir popup/nova aba" url="http://127.0.0.1:18765/outra.html"
+  uid=1_30 button "window.open popup" focusable focused
+  uid=3_0 "rede {"ok":true,"valor":42}"
+  uid=1_32 heading "Shadow DOM" level="2"
+  uid=1_33 button "Botão no shadow ABERTO"
+  uid=1_34 textbox "campo shadow aberto"
+  uid=1_35 button "Botão no shadow FECHADO"
+  uid=1_36 heading "iframes" level="2"
+  uid=1_37 Iframe "iframe mesma origem"
+    uid=1_38 RootWebArea "Título do iframe" url="http://127.0.0.1:18765/frame.html"
+      uid=1_39 "Dentro do iframe "
+      uid=1_40 "http://127.0.0.1:18765"
+      uid=1_41 button "Botão do iframe"
+      uid=1_42 textbox "campo do iframe"
+  uid=1_43 Iframe "iframe outra origem"
+    uid=1_44 RootWebArea "Título do iframe" url="http://127.0.0.1:18766/frame.html"
+      uid=1_45 "Dentro do iframe "
+      uid=1_46 "http://127.0.0.1:18766"
+      uid=1_47 button "Botão do iframe"
+      uid=1_48 textbox "campo do iframe"
+  uid=1_49 Iframe "srcdoc"
+    uid=1_50 RootWebArea "t-srcdoc" url="about:srcdoc"
+      uid=1_51 button "botão no srcdoc"
+

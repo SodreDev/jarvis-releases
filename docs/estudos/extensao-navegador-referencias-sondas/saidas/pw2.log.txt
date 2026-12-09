@@ -1,0 +1,670 @@
+
+##### browser_navigate {"url":"http://127.0.0.1:18765/index.html"}  (1000 ms)
+### Ran Playwright code
+```js
+await page.goto('http://127.0.0.1:18765/index.html');
+```
+### Page
+- Page URL: http://127.0.0.1:18765/index.html
+- Page Title: Painel Secreto — Relatório 2026
+- Console: 1 errors, 0 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-47-58-286Z.yml)
+### Events
+- New console entries: .playwright-mcp/console-2026-12-09T16-47-57-913Z.log#L1-L2
+
+##### browser_click {"target":"e15","element":"Abrir alerta"}  (147 ms)
+### Ran Playwright code
+```js
+await page.getByRole('button', { name: 'Abrir alerta' }).click();
+```
+### Page
+- Page URL: http://127.0.0.1:18765/index.html
+- Console: 1 errors, 0 warnings
+### Modal state
+- ["alert" dialog with message "olá alerta"]: can be handled by browser_handle_dialog
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-47-58-441Z.yml)
+
+##### browser_snapshot {}  (15 ms) [isError]
+### Error
+Error: Tool "browser_snapshot" does not handle the modal state.
+### Modal state
+- ["alert" dialog with message "olá alerta"]: can be handled by browser_handle_dialog
+
+##### browser_handle_dialog {"accept":true}  (533 ms)
+### Page
+- Page URL: http://127.0.0.1:18765/index.html
+- Page Title: Painel Secreto — Relatório 2026
+- Console: 1 errors, 0 warnings
+
+##### browser_snapshot {}  (57 ms)
+### Page
+- Page URL: http://127.0.0.1:18765/index.html
+- Page Title: Painel Secreto — Relatório 2026
+- Console: 1 errors, 0 warnings
+### Snapshot
+```yaml
+- generic [ref=e1]:
+  - heading "Página de teste do estudo" [level=1] [ref=e2]
+  - paragraph [ref=e3]: "O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora"
+  - navigation [ref=e4]:
+    - link "Ir para outra" [ref=e5] [cursor=pointer]:
+      - /url: /outra.html
+    - link "Sem título" [ref=e6] [cursor=pointer]:
+      - /url: /semtitulo.html
+    - link "Lista virtual" [ref=e7] [cursor=pointer]:
+      - /url: /lista.html
+  - generic [ref=e8]:
+    - text: Nome completo
+    - textbox "Nome completo" [ref=e9]:
+      - /placeholder: seu nome
+    - text: País
+    - combobox "País" [ref=e10]:
+      - option "Brasil" [selected]
+      - option "Portugal"
+    - generic [ref=e11]:
+      - checkbox "Aceito" [ref=e12]
+      - text: Aceito
+    - textbox "Senha" [ref=e13]
+    - button "Enviar formulário" [ref=e14]
+  - button "Abrir alerta" [active] [ref=e15]
+  - button "Abrir confirm" [ref=e16]
+  - button "Gerar logs" [ref=e17]
+  - button "Chamar API" [ref=e18]
+  - button "SPA push" [ref=e19]
+  - button "Título tardio" [ref=e20]
+  - link "Abrir popup/nova aba" [ref=e21] [cursor=pointer]:
+    - /url: /outra.html
+  - button "window.open popup" [ref=e22]
+  - generic [ref=e23]: —
+  - heading "Shadow DOM" [level=2] [ref=e24]
+  - generic [ref=e25]:
+    - button "Botão no shadow ABERTO" [ref=e26]
+    - textbox "campo shadow aberto" [ref=e27]
+  - heading "iframes" [level=2] [ref=e29]
+  - iframe [ref=e30]:
+    - generic [ref=f1e1]:
+      - paragraph [ref=f1e2]: Dentro do iframe http://127.0.0.1:18765
+      - button "Botão do iframe" [ref=f1e3]
+      - textbox "campo do iframe" [ref=f1e4]
+  - iframe [ref=e31]:
+    - generic [ref=f2e1]:
+      - paragraph [ref=f2e2]: Dentro do iframe http://127.0.0.1:18766
+      - button "Botão do iframe" [ref=f2e3]
+      - textbox "campo do iframe" [ref=f2e4]
+  - iframe [ref=e32]:
+    - button "botão no srcdoc" [ref=f3e2]
+```
+
+##### browser_click {"target":"e16"}  (71 ms)
+### Ran Playwright code
+```js
+await page.getByRole('button', { name: 'Abrir confirm' }).click();
+```
+### Page
+- Page URL: http://127.0.0.1:18765/index.html
+- Console: 1 errors, 0 warnings
+### Modal state
+- ["confirm" dialog with message "certeza?"]: can be handled by browser_handle_dialog
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-47-59-116Z.yml)
+
+##### browser_handle_dialog {"accept":false}  (527 ms)
+### Page
+- Page URL: http://127.0.0.1:18765/index.html
+- Page Title: Painel Secreto — Relatório 2026
+- Console: 1 errors, 0 warnings
+
+##### browser_snapshot {}  (46 ms)
+### Page
+- Page URL: http://127.0.0.1:18765/index.html
+- Page Title: Painel Secreto — Relatório 2026
+- Console: 1 errors, 0 warnings
+### Snapshot
+```yaml
+- generic [ref=e1]:
+  - heading "Página de teste do estudo" [level=1] [ref=e2]
+  - paragraph [ref=e3]: "O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora"
+  - navigation [ref=e4]:
+    - link "Ir para outra" [ref=e5] [cursor=pointer]:
+      - /url: /outra.html
+    - link "Sem título" [ref=e6] [cursor=pointer]:
+      - /url: /semtitulo.html
+    - link "Lista virtual" [ref=e7] [cursor=pointer]:
+      - /url: /lista.html
+  - generic [ref=e8]:
+    - text: Nome completo
+    - textbox "Nome completo" [ref=e9]:
+      - /placeholder: seu nome
+    - text: País
+    - combobox "País" [ref=e10]:
+      - option "Brasil" [selected]
+      - option "Portugal"
+    - generic [ref=e11]:
+      - checkbox "Aceito" [ref=e12]
+      - text: Aceito
+    - textbox "Senha" [ref=e13]
+    - button "Enviar formulário" [ref=e14]
+  - button "Abrir alerta" [ref=e15]
+  - button "Abrir confirm" [active] [ref=e16]
+  - button "Gerar logs" [ref=e17]
+  - button "Chamar API" [ref=e18]
+  - button "SPA push" [ref=e19]
+  - button "Título tardio" [ref=e20]
+  - link "Abrir popup/nova aba" [ref=e21] [cursor=pointer]:
+    - /url: /outra.html
+  - button "window.open popup" [ref=e22]
+  - generic [ref=e23]: confirm=false
+  - heading "Shadow DOM" [level=2] [ref=e24]
+  - generic [ref=e25]:
+    - button "Botão no shadow ABERTO" [ref=e26]
+    - textbox "campo shadow aberto" [ref=e27]
+  - heading "iframes" [level=2] [ref=e29]
+  - iframe [ref=e30]:
+    - generic [ref=f1e1]:
+      - paragraph [ref=f1e2]: Dentro do iframe http://127.0.0.1:18765
+      - button "Botão do iframe" [ref=f1e3]
+      - textbox "campo do iframe" [ref=f1e4]
+  - iframe [ref=e31]:
+    - generic [ref=f2e1]:
+      - paragraph [ref=f2e2]: Dentro do iframe http://127.0.0.1:18766
+      - button "Botão do iframe" [ref=f2e3]
+      - textbox "campo do iframe" [ref=f2e4]
+  - iframe [ref=e32]:
+    - button "botão no srcdoc" [ref=f3e2]
+```
+
+##### browser_snapshot {"target":"e23"}  (37 ms)
+### Page
+- Page URL: http://127.0.0.1:18765/index.html
+- Page Title: Painel Secreto — Relatório 2026
+- Console: 1 errors, 0 warnings
+### Snapshot
+```yaml
+- generic [ref=e23]: confirm=false
+```
+
+##### browser_click {"target":"e19"}  (8 ms) [isError]
+### Error
+Error: Ref e19 not found in the current page snapshot. Try capturing new snapshot.
+
+##### browser_snapshot {}  (41 ms)
+### Page
+- Page URL: http://127.0.0.1:18765/index.html
+- Page Title: Painel Secreto — Relatório 2026
+- Console: 1 errors, 0 warnings
+### Snapshot
+```yaml
+- generic [ref=e1]:
+  - heading "Página de teste do estudo" [level=1] [ref=e2]
+  - paragraph [ref=e3]: "O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora"
+  - navigation [ref=e4]:
+    - link "Ir para outra" [ref=e5] [cursor=pointer]:
+      - /url: /outra.html
+    - link "Sem título" [ref=e6] [cursor=pointer]:
+      - /url: /semtitulo.html
+    - link "Lista virtual" [ref=e7] [cursor=pointer]:
+      - /url: /lista.html
+  - generic [ref=e8]:
+    - text: Nome completo
+    - textbox "Nome completo" [ref=e9]:
+      - /placeholder: seu nome
+    - text: País
+    - combobox "País" [ref=e10]:
+      - option "Brasil" [selected]
+      - option "Portugal"
+    - generic [ref=e11]:
+      - checkbox "Aceito" [ref=e12]
+      - text: Aceito
+    - textbox "Senha" [ref=e13]
+    - button "Enviar formulário" [ref=e14]
+  - button "Abrir alerta" [ref=e15]
+  - button "Abrir confirm" [active] [ref=e16]
+  - button "Gerar logs" [ref=e17]
+  - button "Chamar API" [ref=e18]
+  - button "SPA push" [ref=e19]
+  - button "Título tardio" [ref=e20]
+  - link "Abrir popup/nova aba" [ref=e21] [cursor=pointer]:
+    - /url: /outra.html
+  - button "window.open popup" [ref=e22]
+  - generic [ref=e23]: confirm=false
+  - heading "Shadow DOM" [level=2] [ref=e24]
+  - generic [ref=e25]:
+    - button "Botão no shadow ABERTO" [ref=e26]
+    - textbox "campo shadow aberto" [ref=e27]
+  - heading "iframes" [level=2] [ref=e29]
+  - iframe [ref=e30]:
+    - generic [ref=f1e1]:
+      - paragraph [ref=f1e2]: Dentro do iframe http://127.0.0.1:18765
+      - button "Botão do iframe" [ref=f1e3]
+      - textbox "campo do iframe" [ref=f1e4]
+  - iframe [ref=e31]:
+    - generic [ref=f2e1]:
+      - paragraph [ref=f2e2]: Dentro do iframe http://127.0.0.1:18766
+      - button "Botão do iframe" [ref=f2e3]
+      - textbox "campo do iframe" [ref=f2e4]
+  - iframe [ref=e32]:
+    - button "botão no srcdoc" [ref=f3e2]
+```
+
+##### browser_click {"target":"e19"}  (620 ms)
+### Ran Playwright code
+```js
+await page.getByRole('button', { name: 'SPA push' }).click();
+```
+### Page
+- Page URL: http://127.0.0.1:18765/rota-spa
+- Page Title: SPA mudou o título
+- Console: 1 errors, 0 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-00-395Z.yml)
+
+##### browser_tabs {"action":"list"}  (11 ms)
+### Result
+- 0: (current) [SPA mudou o título](http://127.0.0.1:18765/rota-spa)
+
+##### browser_click {"target":"e20"}  (648 ms)
+### Ran Playwright code
+```js
+await page.getByRole('button', { name: 'Título tardio' }).click();
+```
+### Page
+- Page URL: http://127.0.0.1:18765/rota-spa
+- Page Title: SPA mudou o título
+- Console: 1 errors, 0 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-01-051Z.yml)
+
+##### browser_tabs {"action":"list"}  (22 ms)
+### Result
+- 0: (current) [SPA mudou o título](http://127.0.0.1:18765/rota-spa)
+
+##### browser_wait_for {"text":"pronto-tardio","time":5}  (1372 ms)
+### Result
+Waited for pronto-tardio
+### Ran Playwright code
+```js
+await page.getByText("pronto-tardio").first().waitFor({ state: 'visible' });
+```
+### Page
+- Page URL: http://127.0.0.1:18765/rota-spa
+- Page Title: Título tardio
+- Console: 1 errors, 0 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-02-446Z.yml)
+
+##### browser_tabs {"action":"list"}  (11 ms)
+### Result
+- 0: (current) [Título tardio](http://127.0.0.1:18765/rota-spa)
+
+##### browser_click {"target":"e17"}  (637 ms)
+### Ran Playwright code
+```js
+await page.getByRole('button', { name: 'Gerar logs' }).click();
+```
+### Page
+- Page URL: http://127.0.0.1:18765/rota-spa
+- Page Title: Título tardio
+- Console: 3 errors, 1 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-03-097Z.yml)
+### Events
+- New console entries: .playwright-mcp/console-2026-12-09T16-47-57-913Z.log#L3-L7
+
+##### browser_console_messages {"level":"info"}  (14 ms)
+### Result
+Total messages: 6 (Errors: 3, Warnings: 1)
+
+[VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) %o @ http://127.0.0.1:18765/index.html:1
+[ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:18765/favicon.ico:1
+[LOG] LOG-clique @ http://127.0.0.1:18765/index.html:15
+[WARNING] AVISO-clique @ http://127.0.0.1:18765/index.html:15
+[ERROR] ERRO-clique @ http://127.0.0.1:18765/index.html:15
+Error: exc-assincrona
+    at http://127.0.0.1:18765/index.html:15:273
+
+##### browser_click {"target":"e18"}  (1118 ms)
+### Ran Playwright code
+```js
+await page.getByRole('button', { name: 'Chamar API' }).click();
+```
+### Page
+- Page URL: http://127.0.0.1:18765/rota-spa
+- Page Title: Título tardio
+- Console: 4 errors, 1 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-04-228Z.yml)
+### Events
+- New console entries: .playwright-mcp/console-2026-12-09T16-47-57-913Z.log#L8
+
+##### browser_network_requests {"static":false}  (12 ms)
+### Result
+4. [GET] http://127.0.0.1:18765/api/dados.json?x=1 => [200] OK
+5. [GET] http://127.0.0.1:18765/api/falha => [500] Internal Server Error
+
+Note: 3 static requests not shown, run with "static" option to see them.
+
+##### browser_network_request {"index":1,"part":"response-body"}  (30 ms)
+### Result
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Painel Secreto — Relatório 2026</title></head>
+<body>
+<h1>Página de teste do estudo</h1>
+<p id="p1">O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora</p>
+<nav><a href="/outra.html">Ir para outra</a> <a href="/semtitulo.html">Sem título</a> <a href="/lista.html">Lista virtual</a></nav>
+<form id="f" action="/enviar" method="get">
+ <label for="nome">Nome completo</label><input id="nome" name="nome" placeholder="seu nome">
+ <label for="pais">País</label><select id="pais" name="pais"><option value="br">Brasil</option><option value="pt">Portugal</option></select>
+ <label><input type="checkbox" name="ok"> Aceito</label>
+ <input type="password" name="senha" aria-label="Senha">
+ <button type="submit">Enviar formulário</button>
+</form>
+<button id="alerta" onclick="alert('olá alerta')">Abrir alerta</button>
+<button id="conf" onclick="document.getElementById('res').textContent='confirm='+confirm('certeza?')">Abrir confirm</button>
+<button id="log" onclick="console.log('LOG-clique');console.warn('AVISO-clique');console.error('ERRO-clique');setTimeout(()=>{throw new Error('exc-assincrona')},10)">Gerar logs</button>
+<button id="rede" onclick="fetch('/api/dados.json?x=1').then(r=>r.json()).then(j=>document.getElementById('res').textContent='rede '+JSON.stringify(j));fetch('/api/falha').catch(()=>{})">Chamar API</button>
+<button id="spa" onclick="history.pushState({},'','/rota-spa');document.title='SPA mudou o título'">SPA push</button>
+<button id="tardio" onclick="setTimeout(()=>{document.title='Título tardio'; document.getElementById('res').textContent='pronto-tardio'},1500)">Título tardio</button>
+<a id="pop" href="/outra.html" target="_blank">Abrir popup/nova aba</a>
+<button id="popjs" onclick="window.open('/outra.html','pj','width=400,height=300')">window.open popup</button>
+<div id="res">—</div>
+<h2>Shadow DOM</h2>
+<div id="host-aberto"></div><div id="host-fechado"></div>
+<h2>iframes</h2>
+<iframe id="mesma" title="iframe mesma origem" src="/frame.html" width="400" height="120"></iframe>
+<iframe id="cross" title="iframe outra origem" src="http://127.0.0.1:18766/frame.html" width="400" height="120"></iframe>
+<iframe id="srcdoc" title="srcdoc" srcdoc="<title>t-srcdoc</title><button>botão no srcdoc</button>" width="300" height="60"></iframe>
+<script>
+const a=document.getElementById('host-aberto').attachShadow({mode:'open'});a.innerHTML='<button>Botão no shadow ABERTO</button><input aria-label="campo shadow aberto">';
+const c=document.getElementById('host-fechado').attachShadow({mode:'closed'});c.innerHTML='<button>Botão no shadow FECHADO</button>';
+</script>
+</body></html>
+
+
+##### browser_fill_form {"fields":[{"element":"nome","target":"e9","name":"Nome completo","type":"textbox","value":"Ana Teste"},{"element":"pais","target":"e10","name":"País","type":"combobox","value":"Portugal"},{"element":"ok","target":"e12","name":"Aceito","type":"checkbox","value":"true"}]}  (187 ms)
+### Ran Playwright code
+```js
+await page.getByRole('textbox', { name: 'Nome completo' }).fill('Ana Teste');
+await page.getByLabel('País').selectOption('Portugal');
+await page.getByRole('checkbox', { name: 'Aceito' }).check();
+```
+
+##### browser_evaluate {"function":"() => ({url: location.href, title: document.title, nome: document.getElementById('nome').value, pais: document.getElementById('pais').value})"}  (531 ms)
+### Result
+{
+  "url": "http://127.0.0.1:18765/rota-spa",
+  "title": "Título tardio",
+  "nome": "Ana Teste",
+  "pais": "pt"
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => ({url: location.href, title: document.title, nome: document.getElementById(\'nome\').value, pais: document.getElementById(\'pais\').value})');
+```
+
+##### browser_click {"target":"e21"}  (697 ms)
+### Ran Playwright code
+```js
+await page.getByRole('link', { name: 'Abrir popup/nova aba' }).click();
+```
+### Open tabs
+- 0: (current) [Título tardio](http://127.0.0.1:18765/rota-spa)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+### Page
+- Page URL: http://127.0.0.1:18765/rota-spa
+- Page Title: Título tardio
+- Console: 4 errors, 1 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-05-681Z.yml)
+
+##### browser_tabs {"action":"list"}  (49 ms)
+### Result
+- 0: (current) [Título tardio](http://127.0.0.1:18765/rota-spa)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+
+##### browser_click {"target":"f1e3"}  (699 ms)
+### Ran Playwright code
+```js
+await page.locator('iframe[title="iframe mesma origem"]').contentFrame().getByRole('button', { name: 'Botão do iframe' }).click();
+```
+### Open tabs
+- 0: (current) [Título tardio](http://127.0.0.1:18765/rota-spa)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+### Page
+- Page URL: http://127.0.0.1:18765/rota-spa
+- Page Title: Título tardio
+- Console: 4 errors, 1 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-06-430Z.yml)
+
+##### browser_snapshot {}  (36 ms)
+### Open tabs
+- 0: (current) [Título tardio](http://127.0.0.1:18765/rota-spa)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+### Page
+- Page URL: http://127.0.0.1:18765/rota-spa
+- Page Title: Título tardio
+- Console: 4 errors, 1 warnings
+### Snapshot
+```yaml
+- generic [ref=e1]:
+  - heading "Página de teste do estudo" [level=1] [ref=e2]
+  - paragraph [ref=e3]: "O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora"
+  - navigation [ref=e4]:
+    - link "Ir para outra" [ref=e5] [cursor=pointer]:
+      - /url: /outra.html
+    - link "Sem título" [ref=e6] [cursor=pointer]:
+      - /url: /semtitulo.html
+    - link "Lista virtual" [ref=e7] [cursor=pointer]:
+      - /url: /lista.html
+  - generic [ref=e8]:
+    - text: Nome completo
+    - textbox "Nome completo" [ref=e9]:
+      - /placeholder: seu nome
+      - text: Ana Teste
+    - text: País
+    - combobox "País" [ref=e10]:
+      - option "Brasil"
+      - option "Portugal" [selected]
+    - generic [ref=e11]:
+      - checkbox "Aceito" [checked] [ref=e12]
+      - text: Aceito
+    - textbox "Senha" [ref=e13]
+    - button "Enviar formulário" [ref=e14]
+  - button "Abrir alerta" [ref=e15]
+  - button "Abrir confirm" [ref=e16]
+  - button "Gerar logs" [ref=e17]
+  - button "Chamar API" [ref=e18]
+  - button "SPA push" [ref=e19]
+  - button "Título tardio" [ref=e20]
+  - link "Abrir popup/nova aba" [ref=e21] [cursor=pointer]:
+    - /url: /outra.html
+  - button "window.open popup" [ref=e22]
+  - generic [ref=e23]: "rede {\"ok\":true,\"valor\":42}"
+  - heading "Shadow DOM" [level=2] [ref=e24]
+  - generic [ref=e25]:
+    - button "Botão no shadow ABERTO" [ref=e26]
+    - textbox "campo shadow aberto" [ref=e27]
+  - heading "iframes" [level=2] [ref=e29]
+  - iframe [active] [ref=e30]:
+    - generic [ref=f1e1]:
+      - paragraph [ref=f1e2]: Dentro do iframe clicado!
+      - button "Botão do iframe" [active] [ref=f1e3]
+      - textbox "campo do iframe" [ref=f1e4]
+  - iframe [ref=e31]:
+    - generic [ref=f2e1]:
+      - paragraph [ref=f2e2]: Dentro do iframe http://127.0.0.1:18766
+      - button "Botão do iframe" [ref=f2e3]
+      - textbox "campo do iframe" [ref=f2e4]
+  - iframe [ref=e32]:
+    - button "botão no srcdoc" [ref=f3e2]
+```
+
+##### browser_tabs {"action":"select","index":0}  (59 ms)
+### Result
+- 0: (current) [Título tardio](http://127.0.0.1:18765/rota-spa)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+
+##### browser_click {"target":"e22"}  (708 ms)
+### Ran Playwright code
+```js
+await page.getByRole('button', { name: 'window.open popup' }).click();
+```
+### Open tabs
+- 0: (current) [Título tardio](http://127.0.0.1:18765/rota-spa)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+- 2: [Outra página](http://127.0.0.1:18765/outra.html)
+### Page
+- Page URL: http://127.0.0.1:18765/rota-spa
+- Page Title: Título tardio
+- Console: 4 errors, 1 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-07-236Z.yml)
+
+##### browser_tabs {"action":"list"}  (30 ms)
+### Result
+- 0: (current) [Título tardio](http://127.0.0.1:18765/rota-spa)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+- 2: [Outra página](http://127.0.0.1:18765/outra.html)
+
+##### browser_navigate {"url":"http://127.0.0.1:18765/semtitulo.html"}  (116 ms)
+### Ran Playwright code
+```js
+await page.goto('http://127.0.0.1:18765/semtitulo.html');
+```
+### Open tabs
+- 0: (current) [](http://127.0.0.1:18765/semtitulo.html)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+- 2: [Outra página](http://127.0.0.1:18765/outra.html)
+### Page
+- Page URL: http://127.0.0.1:18765/semtitulo.html
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-07-383Z.yml)
+
+##### browser_tabs {"action":"list"}  (25 ms)
+### Result
+- 0: (current) [](http://127.0.0.1:18765/semtitulo.html)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+- 2: [Outra página](http://127.0.0.1:18765/outra.html)
+
+##### browser_navigate {"url":"http://127.0.0.1:18765/lista.html"}  (112 ms)
+### Ran Playwright code
+```js
+await page.goto('http://127.0.0.1:18765/lista.html');
+```
+### Open tabs
+- 0: (current) [Lista virtual](http://127.0.0.1:18765/lista.html)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+- 2: [Outra página](http://127.0.0.1:18765/outra.html)
+### Page
+- Page URL: http://127.0.0.1:18765/lista.html
+- Page Title: Lista virtual
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-07-519Z.yml)
+
+##### browser_snapshot {}  (23 ms)
+### Open tabs
+- 0: (current) [Lista virtual](http://127.0.0.1:18765/lista.html)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+- 2: [Outra página](http://127.0.0.1:18765/outra.html)
+### Page
+- Page URL: http://127.0.0.1:18765/lista.html
+- Page Title: Lista virtual
+### Snapshot
+```yaml
+- generic [active] [ref=f5e1]:
+  - heading "Lista virtual (10000 itens, só ~12 no DOM)" [level=1] [ref=f5e2]
+  - generic [ref=f5e4]:
+    - generic [ref=f5e5]: Item 0
+    - generic [ref=f5e6]: Item 1
+    - generic [ref=f5e7]: Item 2
+    - generic [ref=f5e8]: Item 3
+    - generic [ref=f5e9]: Item 4
+    - generic [ref=f5e10]: Item 5
+    - generic [ref=f5e11]: Item 6
+    - generic [ref=f5e12]: Item 7
+    - generic [ref=f5e13]: Item 8
+    - generic [ref=f5e14]: Item 9
+    - generic [ref=f5e15]: Item 10
+    - generic [ref=f5e16]: Item 11
+```
+
+##### browser_evaluate {"function":"() => { document.getElementById('vp').scrollTop = 100000; return 'ok' }"}  (522 ms)
+### Result
+"ok"
+### Ran Playwright code
+```js
+await page.evaluate('() => { document.getElementById(\'vp\').scrollTop = 100000; return \'ok\' }');
+```
+
+##### browser_snapshot {"depth":3}  (26 ms)
+### Open tabs
+- 0: (current) [Lista virtual](http://127.0.0.1:18765/lista.html)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+- 2: [Outra página](http://127.0.0.1:18765/outra.html)
+### Page
+- Page URL: http://127.0.0.1:18765/lista.html
+- Page Title: Lista virtual
+### Snapshot
+```yaml
+- generic [active] [ref=f5e1]:
+  - heading "Lista virtual (10000 itens, só ~12 no DOM)" [level=1] [ref=f5e2]
+  - generic [ref=f5e4]:
+    - generic [ref=f5e17]: Item 5000
+    - generic [ref=f5e18]: Item 5001
+    - generic [ref=f5e19]: Item 5002
+    - generic [ref=f5e20]: Item 5003
+    - generic [ref=f5e21]: Item 5004
+    - generic [ref=f5e22]: Item 5005
+    - generic [ref=f5e23]: Item 5006
+    - generic [ref=f5e24]: Item 5007
+    - generic [ref=f5e25]: Item 5008
+    - generic [ref=f5e26]: Item 5009
+    - generic [ref=f5e27]: Item 5010
+    - generic [ref=f5e28]: Item 5011
+```
+
+##### browser_navigate {"url":"http://127.0.0.1:18765/nao-existe.html"}  (117 ms)
+### Ran Playwright code
+```js
+await page.goto('http://127.0.0.1:18765/nao-existe.html');
+```
+### Open tabs
+- 0: (current) [Error response](http://127.0.0.1:18765/nao-existe.html)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+- 2: [Outra página](http://127.0.0.1:18765/outra.html)
+### Page
+- Page URL: http://127.0.0.1:18765/nao-existe.html
+- Page Title: Error response
+- HTTP status: 404 File not found
+- Console: 1 errors, 0 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-48-08-207Z.yml)
+### Events
+- New console entries: .playwright-mcp/console-2026-12-09T16-48-08-094Z.log#L1
+
+##### browser_tabs {"action":"list"}  (30 ms)
+### Result
+- 0: (current) [Error response](http://127.0.0.1:18765/nao-existe.html)
+- 1: [Outra página](http://127.0.0.1:18765/outra.html)
+- 2: [Outra página](http://127.0.0.1:18765/outra.html)
+
+##### browser_take_screenshot {"filename":"pw-shot.png"}  (71 ms)
+### Result
+- [Screenshot of viewport](./pw-shot.png)
+### Ran Playwright code
+```js
+// Screenshot viewport and save it as ./pw-shot.png
+await page.screenshot({
+  path: './pw-shot.png',
+  scale: 'css',
+  type: 'png'
+});
+```
+
+##### browser_navigate {"url":"http://127.0.0.1:19999/"}  (23 ms) [isError]
+### Error
+Error: browserBackend.callTool: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:19999/
+Call log:
+[2m  - navigating to "http://127.0.0.1:19999/", waiting until "domcontentloaded"[22m
+

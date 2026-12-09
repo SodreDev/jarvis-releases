@@ -1,0 +1,149 @@
+
+##### browser_navigate {"url":"http://127.0.0.1:18765/index.html?q=1#ancora"}  (1058 ms)
+### Ran Playwright code
+```js
+await page.goto('http://127.0.0.1:18765/index.html?q=1#ancora');
+```
+### Page
+- Page URL: http://127.0.0.1:18765/index.html?q=1#ancora
+- Page Title: Painel Secreto — Relatório 2026
+- Console: 1 errors, 0 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-47-14-956Z.yml)
+### Events
+- New console entries: .playwright-mcp/console-2026-12-09T16-47-14-582Z.log#L1-L2
+
+##### browser_snapshot {"boxes":true}  (82 ms)
+### Page
+- Page URL: http://127.0.0.1:18765/index.html?q=1#ancora
+- Page Title: Painel Secreto — Relatório 2026
+- Console: 1 errors, 0 warnings
+### Snapshot
+```yaml
+- generic [active] [ref=e1] [box=8,21,1264,475]:
+  - heading "Página de teste do estudo" [level=1] [ref=e2] [box=8,21,1264,37]
+  - paragraph [ref=e3] [box=8,80,1264,18]: "O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora"
+  - navigation [ref=e4] [box=8,114,1264,18]:
+    - link "Ir para outra" [ref=e5] [cursor=pointer] [box=8,114,79,17]:
+      - /url: /outra.html
+    - link "Sem título" [ref=e6] [cursor=pointer] [box=91,114,66,17]:
+      - /url: /semtitulo.html
+    - link "Lista virtual" [ref=e7] [cursor=pointer] [box=161,114,78,17]:
+      - /url: /lista.html
+  - generic [ref=e8] [box=8,132,1264,22]:
+    - text: Nome completo
+    - textbox "Nome completo" [ref=e9] [box=111,133,185,21]:
+      - /placeholder: seu nome
+    - text: País
+    - combobox "País" [ref=e10] [box=326,134,72,19]:
+      - option "Brasil" [selected] [box=0,0,0,0]
+      - option "Portugal" [box=0,0,0,0]
+    - generic [ref=e11] [box=402,134,66,17]:
+      - checkbox "Aceito" [ref=e12] [box=406,135,13,13]
+      - text: Aceito
+    - textbox "Senha" [ref=e13] [box=472,133,185,21]
+    - button "Enviar formulário" [ref=e14] [box=661,133,117,21]
+  - button "Abrir alerta" [ref=e15] [box=8,154,81,21]
+  - button "Abrir confirm" [ref=e16] [box=93,154,92,21]
+  - button "Gerar logs" [ref=e17] [box=189,154,78,21]
+  - button "Chamar API" [ref=e18] [box=271,154,88,21]
+  - button "SPA push" [ref=e19] [box=363,154,74,21]
+  - button "Título tardio" [ref=e20] [box=440,154,86,21]
+  - link "Abrir popup/nova aba" [ref=e21] [cursor=pointer] [box=530,155,140,17]:
+    - /url: /outra.html
+  - button "window.open popup" [ref=e22] [box=674,154,134,21]
+  - generic [ref=e23] [box=8,175,1264,18]: —
+  - heading "Shadow DOM" [level=2] [ref=e24] [box=8,213,1264,27]
+  - generic [ref=e25] [box=8,260,1264,21]:
+    - button "Botão no shadow ABERTO" [ref=e26] [box=8,260,176,21]
+    - textbox "campo shadow aberto" [ref=e27] [box=184,260,185,21]
+  - heading "iframes" [level=2] [ref=e29] [box=8,322,1264,27]
+  - iframe [ref=e30] [box=8,369,404,124]:
+    - generic [ref=f1e1] [box=8,16,384,55]:
+      - paragraph [ref=f1e2] [box=8,16,384,18]: Dentro do iframe http://127.0.0.1:18765
+      - button "Botão do iframe" [ref=f1e3] [box=8,50,110,21]
+      - textbox "campo do iframe" [ref=f1e4] [box=118,50,185,21]
+  - iframe [ref=e31] [box=416,369,404,124]:
+    - generic [ref=f2e1] [box=8,16,384,55]:
+      - paragraph [ref=f2e2] [box=8,16,384,18]: Dentro do iframe http://127.0.0.1:18766
+      - button "BotÃĢo do iframe" [ref=f2e3] [box=8,50,122,21]
+      - textbox "campo do iframe" [ref=f2e4] [box=130,50,185,21]
+  - iframe [ref=e32] [box=824,429,304,64]:
+    - button "botão no srcdoc" [ref=f3e2] [box=8,8,111,21]
+```
+
+##### browser_tabs {"action":"list"}  (21 ms)
+### Result
+- 0: (current) [Painel Secreto — Relatório 2026](http://127.0.0.1:18765/index.html?q=1#ancora)
+
+##### browser_find {"text":"shadow"}  (51 ms)
+### Result
+Found 3 matches for "shadow":
+
+- generic [active] [ref=e1]:
+  - link "Abrir popup/nova aba" [ref=e21] [cursor=pointer]:
+    - /url: /outra.html
+  - button "window.open popup" [ref=e22]
+  - generic [ref=e23]: —
+  - heading "Shadow DOM" [level=2] [ref=e24]
+  - generic [ref=e25]:
+    - button "Botão no shadow ABERTO" [ref=e26]
+    - textbox "campo shadow aberto" [ref=e27]
+  - heading "iframes" [level=2] [ref=e29]
+  - iframe [ref=e30]:
+    - generic [ref=f1e1]:
+
+##### browser_find {"regex":"/botão/i","maxResults":3}  (50 ms)
+### Result
+Found 3 matches for /botão/i:
+
+- generic [active] [ref=e1]:
+  - generic [ref=e23]: —
+  - heading "Shadow DOM" [level=2] [ref=e24]
+  - generic [ref=e25]:
+    - button "Botão no shadow ABERTO" [ref=e26]
+    - textbox "campo shadow aberto" [ref=e27]
+  - heading "iframes" [level=2] [ref=e29]
+  - iframe [ref=e30]:
+    - generic [ref=f1e1]:
+      - paragraph [ref=f1e2]: Dentro do iframe http://127.0.0.1:18765
+      - button "Botão do iframe" [ref=f1e3]
+      - textbox "campo do iframe" [ref=f1e4]
+  - iframe [ref=e31]:
+    - generic [ref=f2e1]:
+
+----
+
+- generic [active] [ref=e1]:
+  - iframe [ref=e31]:
+    - generic [ref=f2e1]:
+      ...
+      - button "BotÃĢo do iframe" [ref=f2e3]
+      - textbox "campo do iframe" [ref=f2e4]
+  - iframe [ref=e32]:
+    - button "botão no srcdoc" [ref=f3e2]
+
+##### browser_click {"target":"e1"}  (691 ms)
+### Ran Playwright code
+```js
+await page.getByText('Página de teste do estudo O t').click();
+```
+### Page
+- Page URL: http://127.0.0.1:18765/index.html?q=1#ancora
+- Page Title: Painel Secreto — Relatório 2026
+- Console: 1 errors, 0 warnings
+### Snapshot
+- [Snapshot](.playwright-mcp/page-2026-12-09T16-47-15-853Z.yml)
+
+##### browser_console_messages {"level":"debug"}  (26 ms)
+### Result
+Total messages: 2 (Errors: 1, Warnings: 0)
+
+[VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) %o @ http://127.0.0.1:18765/index.html?q=1#ancora:1
+[ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:18765/favicon.ico:1
+
+##### browser_network_requests {"static":true}  (12 ms)
+### Result
+1. [GET] http://127.0.0.1:18765/index.html?q=1 => [200] OK
+2. [GET] http://127.0.0.1:18765/frame.html => [200] OK
+3. [GET] http://127.0.0.1:18766/frame.html => [200] OK

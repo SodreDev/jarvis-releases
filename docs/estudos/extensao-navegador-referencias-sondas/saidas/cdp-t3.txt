@@ -1,0 +1,80 @@
+
+== tabId
+725302217
+
+== attach
+ok
+
+== attach 2x (mesmo cliente)
+ERR Another debugger is already attached to the tab with id: 725302217.
+
+== autoAttach flatten
+ok
+
+== eventos Target.attachedToTarget
+[
+ "{\"sessionId\":\"17B4DBCFB60EE83851FE619733AE2123\",\"targetInfo\":{\"attached\":true,\"browserContextId\":\"14FD1EC23090DA2BCCCA50EBDBA2C671\",\"canAccessOpener\":false,\"parentFrameId\":\"F7C02EE46CF05662A534CD56A168C699\",\"parentId\":\"F7C02EE46CF05662A534CD56A168C699\",\"target"
+]
+
+== debugger.getTargets
+[
+ {
+  "type": "page",
+  "title": "about:blank",
+  "url": "about:blank",
+  "tabId": 725302208,
+  "attached": false
+ },
+ {
+  "type": "page",
+  "title": "Painel Secreto — Relatório 2026",
+  "url": "http://127.0.0.1:18765/index2.html",
+  "tabId": 725302217,
+  "attached": true
+ }
+]
+
+== n eventos attachedToTarget
+1
+
+== sessões filhas (OOPIF)
+[
+ {
+  "sessionId": "5AF66FEA643AD75ED29F2EEC5036C6CC",
+  "type": "iframe",
+  "url": "http://localhost:18766/frame.html",
+  "title": "http://localhost:18766/frame.html",
+  "parent": "F7C02EE46CF05662A534CD56A168C699"
+ }
+]
+
+== AX do OOPIF http://localhost:18766/frame.html (sessionId do filho)
+[
+ [
+  "RootWebArea",
+  "Título do iframe"
+ ],
+ [
+  "button",
+  "Botão do iframe"
+ ],
+ [
+  "textbox",
+  "campo do iframe"
+ ]
+]
+
+== Runtime.evaluate no OOPIF
+["http://localhost:18766/frame.html","Título do iframe"]
+
+== Page.getFrameTree do principal (o OOPIF aparece como filho?)
+[
+ [
+  "mesma",
+  "http://127.0.0.1:18765/frame.html"
+ ],
+ [
+  "srcdoc",
+  "about:srcdoc"
+ ]
+]

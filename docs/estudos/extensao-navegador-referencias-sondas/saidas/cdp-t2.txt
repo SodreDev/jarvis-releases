@@ -1,0 +1,293 @@
+
+== tabId
+806506969
+
+== attach
+ok
+
+== attach 2x (mesmo cliente)
+ERR Another debugger is already attached to the tab with id: 806506969.
+
+== autoAttach flatten
+ok
+
+== eventos Target.attachedToTarget
+[
+ "{\"sessionId\":\"6B2359914CDAA36128E04516E9E88149\",\"targetInfo\":{\"attached\":true,\"browserContextId\":\"4CC6E4764CEDF50EC7563A1267B47C7C\",\"canAccessOpener\":false,\"parentFrameId\":\"223C575F774ACC508905FEFF6A2A075D\",\"parentId\":\"223C575F774ACC508905FEFF6A2A075D\",\"target"
+]
+
+== debugger.getTargets
+[
+ {
+  "type": "page",
+  "title": "about:blank",
+  "url": "about:blank",
+  "tabId": 806506957,
+  "attached": false
+ },
+ {
+  "type": "page",
+  "title": "Painel Secreto — Relatório 2026",
+  "url": "http://127.0.0.1:18765/index2.html",
+  "tabId": 806506969,
+  "attached": true
+ }
+]
+
+== getFullAXTree (frame principal) — papéis relevantes
+[
+ [
+  "RootWebArea",
+  "Painel Secreto — Relatório 2026",
+  "223C57",
+  1
+ ],
+ [
+  "button",
+  "Abrir alerta",
+  "",
+  34
+ ],
+ [
+  "button",
+  "Abrir confirm",
+  "",
+  36
+ ],
+ [
+  "button",
+  "Gerar logs",
+  "",
+  38
+ ],
+ [
+  "button",
+  "Chamar API",
+  "",
+  40
+ ],
+ [
+  "button",
+  "SPA push",
+  "",
+  42
+ ],
+ [
+  "button",
+  "Título tardio",
+  "",
+  44
+ ],
+ [
+  "link",
+  "Abrir popup/nova aba",
+  "",
+  46
+ ],
+ [
+  "button",
+  "window.open popup",
+  "",
+  48
+ ],
+ [
+  "Iframe",
+  "iframe mesma origem",
+  "",
+  66
+ ],
+ [
+  "Iframe",
+  "iframe outra origem",
+  "",
+  67
+ ],
+ [
+  "Iframe",
+  "srcdoc",
+  "",
+  70
+ ],
+ [
+  "link",
+  "Ir para outra",
+  "",
+  20
+ ],
+ [
+  "link",
+  "Sem título",
+  "",
+  22
+ ],
+ [
+  "link",
+  "Lista virtual",
+  "",
+  24
+ ],
+ [
+  "textbox",
+  "Nome completo",
+  "",
+  6
+ ],
+ [
+  "textbox",
+  "Senha",
+  "",
+  8
+ ],
+ [
+  "button",
+  "Enviar formulário",
+  "",
+  11
+ ],
+ [
+  "button",
+  "Botão no shadow ABERTO",
+  "",
+  53
+ ],
+ [
+  "textbox",
+  "campo shadow aberto",
+  "",
+  10
+ ],
+ [
+  "button",
+  "Botão no shadow FECHADO",
+  "",
+  56
+ ]
+]
+
+== DOM.getDocument depth:-1 pierce:true — shadow roots e contentDocument
+[
+ [
+  "shadowRoot",
+  "user-agent",
+  "INPUT#id=nome=name=nome=placeholder=seu nome"
+ ],
+ [
+  "shadowRoot",
+  "user-agent",
+  "SELECT#id=pais=name=pais"
+ ],
+ [
+  "shadowRoot",
+  "user-agent",
+  "OPTION#value=br"
+ ],
+ [
+  "shadowRoot",
+  "user-agent",
+  "OPTION#value=pt"
+ ],
+ [
+  "shadowRoot",
+  "user-agent",
+  "INPUT#(campo de senha da página de teste, texto omitido)"
+ ],
+ [
+  "shadowRoot",
+  "open",
+  "DIV#id=host-aberto"
+ ],
+ [
+  "shadowRoot",
+  "user-agent",
+  "INPUT#aria-label=campo shadow aberto"
+ ],
+ [
+  "shadowRoot",
+  "closed",
+  "DIV#id=host-fechado"
+ ],
+ [
+  "contentDocument",
+  "http://127.0.0.1:18765/frame.html",
+  "1BB615"
+ ],
+ [
+  "shadowRoot",
+  "user-agent",
+  "INPUT#aria-label=campo do iframe"
+ ],
+ [
+  "contentDocument",
+  "about:srcdoc",
+  "DABF84"
+ ]
+]
+
+== DOM.getFlattenedDocument (deprecated) shadowRootType
+[]
+
+== Page.getFrameTree
+{"childFrames":[{"frame":{"domainAndRegistry":"","id":"1BB615FC7CA8AF45BD45634A76199723","name":"mesma","parentId":"223C575F774ACC508905FEFF6A2A075D","securityOriginDetails":{"isLocalhost":true},"url":"http://127.0.0.1:18765/frame.html"}},{"frame":{"domainAndRegistry":"","id":"DABF84CB94CA94601DA37C128F9B0960","name":"srcdoc","parentId":"223C575F774ACC508905FEFF6A2A075D","securityOriginDetails":{"isLocalhost":false},"url":"about:srcdoc"}}],"frame":{"domainAndRegistry":"","id":"223C575F774ACC508905FEFF6A2A075D","securityOriginDetails":{"isLocalhost":true},"url":"http://127.0.0.1:18765/index2.html"}}
+
+== getFullAXTree{frameId} do filho http://127.0.0.1:18765/frame.html
+[
+ [
+  "RootWebArea",
+  "Título do iframe"
+ ],
+ [
+  "button",
+  "Botão do iframe"
+ ],
+ [
+  "textbox",
+  "campo do iframe"
+ ]
+]
+
+== getFullAXTree{frameId} do filho about:srcdoc
+[
+ [
+  "RootWebArea",
+  "t-srcdoc"
+ ],
+ [
+  "button",
+  "botão no srcdoc"
+ ]
+]
+
+== sessões filhas via autoattach
+{
+ "EXC": "SyntaxError: Unterminated string in JSON at position 300 (line 1 column 301)\n    at JSON.parse (<anonymous>)\n    at <anonymous>:1:68\n    at Array.map (<anonymous>)\n    at <anonymous>:1:56"
+}
+
+== Page.javascriptDialogOpening visto no onEvent?
+[
+ "{\"defaultPrompt\":\"\",\"frameId\":\"223C575F774ACC508905FEFF6A2A075D\",\"hasBrowserHandler\":true,\"message\":\"dlg-teste\",\"type\":\"alert\",\"url\":\"http://127.0.0.1:18765/index2.html\"}"
+]
+
+== handleJavaScriptDialog
+ok
+
+== screenshot clip/captureBeyondViewport (tam. base64)
+{
+ "content": [
+  765,
+  675
+ ],
+ "viewport": [
+  765,
+  380
+ ],
+ "b64len": 38688
+}
+
+== attach em chrome://version
+ERR Cannot access a chrome:// URL
+
+== 2º cliente CDP (browser WS) anexado enquanto a extensão está anexada
+anexou (sessionId FCD539)
+
+== detach
+ok

@@ -1,0 +1,10 @@
+[
+{"tool":"browser_navigate","args":{"url":"http://127.0.0.1:18765/index.html?q=1#ancora"}},
+{"tool":"browser_snapshot","args":{"boxes":true}},
+{"tool":"browser_tabs","args":{"action":"list"}},
+{"tool":"browser_find","args":{"text":"shadow"}},
+{"tool":"browser_find","args":{"regex":"/botão/i","maxResults":3}},
+{"tool":"browser_click","args":{"target":"e1"}},
+{"tool":"browser_console_messages","args":{"level":"debug"}},
+{"tool":"browser_network_requests","args":{"static":true}}
+]

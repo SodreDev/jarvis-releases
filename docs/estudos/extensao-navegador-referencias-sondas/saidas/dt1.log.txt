@@ -1,0 +1,308 @@
+
+##### list_pages {}  (1382 ms)
+## Pages
+1: about:blank [selected]
+
+##### navigate_page {"pageId":1,"type":"url","url":"http://127.0.0.1:18765/index.html?q=1#ancora"}  (351 ms)
+Successfully navigated to http://127.0.0.1:18765/index.html?q=1#ancora.
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora) [selected]
+## Console errors during this call
+msgid=3 [error] Failed to load resource: the server responded with a status of 404 (File not found) (0 args)
+
+##### list_pages {}  (5 ms)
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora) [selected]
+
+##### take_snapshot {"pageId":1}  (50 ms)
+## Latest page snapshot
+uid=1_0 RootWebArea "Painel Secreto — Relatório 2026" url="http://127.0.0.1:18765/index.html?q=1#ancora"
+  uid=1_1 heading "Página de teste do estudo" level="1"
+  uid=1_2 "O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora"
+  uid=1_3 navigation
+    uid=1_4 link "Ir para outra" url="http://127.0.0.1:18765/outra.html"
+    uid=1_6 " "
+    uid=1_7 link "Sem título" url="http://127.0.0.1:18765/semtitulo.html"
+    uid=1_9 " "
+    uid=1_10 link "Lista virtual" url="http://127.0.0.1:18765/lista.html"
+  uid=1_12 form
+    uid=1_13 "Nome completo"
+    uid=1_14 textbox "Nome completo"
+    uid=1_15 "País"
+    uid=1_16 combobox "País" expandable haspopup="menu" value="Brasil"
+      uid=1_17 option "Brasil" selected
+      uid=1_18 option "Portugal"
+    uid=1_19 checkbox "Aceito"
+    uid=1_20 textbox "Senha"
+    uid=1_21 button "Enviar formulário"
+  uid=1_22 button "Abrir alerta"
+  uid=1_23 button "Abrir confirm"
+  uid=1_24 button "Gerar logs"
+  uid=1_25 button "Chamar API"
+  uid=1_26 button "SPA push"
+  uid=1_27 button "Título tardio"
+  uid=1_28 link "Abrir popup/nova aba" url="http://127.0.0.1:18765/outra.html"
+  uid=1_30 button "window.open popup"
+  uid=1_31 "—"
+  uid=1_32 heading "Shadow DOM" level="2"
+  uid=1_33 button "Botão no shadow ABERTO"
+  uid=1_34 textbox "campo shadow aberto"
+  uid=1_35 button "Botão no shadow FECHADO"
+  uid=1_36 heading "iframes" level="2"
+  uid=1_37 Iframe "iframe mesma origem"
+    uid=1_38 RootWebArea "Título do iframe" url="http://127.0.0.1:18765/frame.html"
+      uid=1_39 "Dentro do iframe "
+      uid=1_40 "http://127.0.0.1:18765"
+      uid=1_41 button "Botão do iframe"
+      uid=1_42 textbox "campo do iframe"
+  uid=1_43 Iframe "iframe outra origem"
+    uid=1_44 RootWebArea "Título do iframe" url="http://127.0.0.1:18766/frame.html"
+      uid=1_45 "Dentro do iframe "
+      uid=1_46 "http://127.0.0.1:18766"
+      uid=1_47 button "Botão do iframe"
+      uid=1_48 textbox "campo do iframe"
+  uid=1_49 Iframe "srcdoc"
+    uid=1_50 RootWebArea "t-srcdoc" url="about:srcdoc"
+      uid=1_51 button "botão no srcdoc"
+
+
+##### take_snapshot {"pageId":1,"verbose":true,"selector":"#host-aberto"}  (59 ms)
+## Latest page snapshot
+uid=2_22 generic
+  uid=1_33 button "Botão no shadow ABERTO"
+    uid=2_23 "Botão no shadow ABERTO"
+  uid=1_34 textbox "campo shadow aberto"
+    uid=2_24 generic
+
+
+##### click {"pageId":1,"uid":"1_15","includeSnapshot":true}  (332 ms)
+Successfully clicked on the element
+## Latest page snapshot
+uid=1_0 RootWebArea "Painel Secreto — Relatório 2026" url="http://127.0.0.1:18765/index.html?q=1#ancora"
+  uid=1_1 heading "Página de teste do estudo" level="1"
+  uid=1_2 "O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora"
+  uid=1_3 navigation
+    uid=1_4 link "Ir para outra" url="http://127.0.0.1:18765/outra.html"
+    uid=1_6 " "
+    uid=1_7 link "Sem título" url="http://127.0.0.1:18765/semtitulo.html"
+    uid=1_9 " "
+    uid=1_10 link "Lista virtual" url="http://127.0.0.1:18765/lista.html"
+  uid=1_12 form
+    uid=1_13 "Nome completo"
+    uid=1_14 textbox "Nome completo"
+    uid=1_15 "País"
+    uid=1_16 combobox "País" expandable expanded focusable focused haspopup="menu" value="Brasil"
+      uid=1_17 option "Brasil" selected
+      uid=1_18 option "Portugal"
+    uid=1_19 checkbox "Aceito"
+    uid=1_20 textbox "Senha"
+    uid=1_21 button "Enviar formulário"
+  uid=1_22 button "Abrir alerta"
+  uid=1_23 button "Abrir confirm"
+  uid=1_24 button "Gerar logs"
+  uid=1_25 button "Chamar API"
+  uid=1_26 button "SPA push"
+  uid=1_27 button "Título tardio"
+  uid=1_28 link "Abrir popup/nova aba" url="http://127.0.0.1:18765/outra.html"
+  uid=1_30 button "window.open popup"
+  uid=1_31 "—"
+  uid=1_32 heading "Shadow DOM" level="2"
+  uid=1_33 button "Botão no shadow ABERTO"
+  uid=1_34 textbox "campo shadow aberto"
+  uid=1_35 button "Botão no shadow FECHADO"
+  uid=1_36 heading "iframes" level="2"
+  uid=1_37 Iframe "iframe mesma origem"
+    uid=1_38 RootWebArea "Título do iframe" url="http://127.0.0.1:18765/frame.html"
+      uid=1_39 "Dentro do iframe "
+      uid=1_40 "http://127.0.0.1:18765"
+      uid=1_41 button "Botão do iframe"
+      uid=1_42 textbox "campo do iframe"
+  uid=1_43 Iframe "iframe outra origem"
+    uid=1_44 RootWebArea "Título do iframe" url="http://127.0.0.1:18766/frame.html"
+      uid=1_45 "Dentro do iframe "
+      uid=1_46 "http://127.0.0.1:18766"
+      uid=1_47 button "Botão do iframe"
+      uid=1_48 textbox "campo do iframe"
+  uid=1_49 Iframe "srcdoc"
+    uid=1_50 RootWebArea "t-srcdoc" url="about:srcdoc"
+      uid=1_51 button "botão no srcdoc"
+
+
+##### handle_dialog {"pageId":1,"action":"accept"}  (8 ms) [isError]
+Error: No open dialog found
+
+##### take_snapshot {"pageId":1}  (22 ms)
+## Latest page snapshot
+uid=1_0 RootWebArea "Painel Secreto — Relatório 2026" url="http://127.0.0.1:18765/index.html?q=1#ancora"
+  uid=1_1 heading "Página de teste do estudo" level="1"
+  uid=1_2 "O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora"
+  uid=1_3 navigation
+    uid=1_4 link "Ir para outra" url="http://127.0.0.1:18765/outra.html"
+    uid=1_6 " "
+    uid=1_7 link "Sem título" url="http://127.0.0.1:18765/semtitulo.html"
+    uid=1_9 " "
+    uid=1_10 link "Lista virtual" url="http://127.0.0.1:18765/lista.html"
+  uid=1_12 form
+    uid=1_13 "Nome completo"
+    uid=1_14 textbox "Nome completo"
+    uid=1_15 "País"
+    uid=1_16 combobox "País" expandable expanded focusable focused haspopup="menu" value="Brasil"
+      uid=1_17 option "Brasil" selected
+      uid=1_18 option "Portugal"
+    uid=1_19 checkbox "Aceito"
+    uid=1_20 textbox "Senha"
+    uid=1_21 button "Enviar formulário"
+  uid=1_22 button "Abrir alerta"
+  uid=1_23 button "Abrir confirm"
+  uid=1_24 button "Gerar logs"
+  uid=1_25 button "Chamar API"
+  uid=1_26 button "SPA push"
+  uid=1_27 button "Título tardio"
+  uid=1_28 link "Abrir popup/nova aba" url="http://127.0.0.1:18765/outra.html"
+  uid=1_30 button "window.open popup"
+  uid=1_31 "—"
+  uid=1_32 heading "Shadow DOM" level="2"
+  uid=1_33 button "Botão no shadow ABERTO"
+  uid=1_34 textbox "campo shadow aberto"
+  uid=1_35 button "Botão no shadow FECHADO"
+  uid=1_36 heading "iframes" level="2"
+  uid=1_37 Iframe "iframe mesma origem"
+    uid=1_38 RootWebArea "Título do iframe" url="http://127.0.0.1:18765/frame.html"
+      uid=1_39 "Dentro do iframe "
+      uid=1_40 "http://127.0.0.1:18765"
+      uid=1_41 button "Botão do iframe"
+      uid=1_42 textbox "campo do iframe"
+  uid=1_43 Iframe "iframe outra origem"
+    uid=1_44 RootWebArea "Título do iframe" url="http://127.0.0.1:18766/frame.html"
+      uid=1_45 "Dentro do iframe "
+      uid=1_46 "http://127.0.0.1:18766"
+      uid=1_47 button "Botão do iframe"
+      uid=1_48 textbox "campo do iframe"
+  uid=1_49 Iframe "srcdoc"
+    uid=1_50 RootWebArea "t-srcdoc" url="about:srcdoc"
+      uid=1_51 button "botão no srcdoc"
+
+
+##### click {"pageId":1,"uid":"1_19"}  (273 ms)
+Successfully clicked on the element
+
+##### list_pages {}  (9 ms)
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora) [selected]
+
+##### click {"pageId":1,"uid":"1_20"}  (276 ms)
+Successfully clicked on the element
+
+##### wait_for {"pageId":1,"text":["pronto-tardio"],"timeout":5000}  (5026 ms) [isError]
+Error: Timed out after waiting 5000ms. Text matching is case-sensitive. DOM text must preserve spaces and newlines, whereas snapshot text may normalize whitespace. Try a shorter distinctive substring.
+
+##### list_pages {}  (19 ms)
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora) [selected]
+
+##### click {"pageId":1,"uid":"1_17"}  (266 ms)
+Successfully clicked on the element
+
+##### list_console_messages {"pageId":1,"includeStackTraces":true}  (33 ms)
+## Console messages
+Showing 1-3 of 3 (Page 1 of 1).
+msgid=1 [issue] A form field element should have an id or name attribute (count: 3)
+msgid=2 [verbose] [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) %o (0 args)
+msgid=3 [error] Failed to load resource: the server responded with a status of 404 (File not found) (0 args)
+
+##### click {"pageId":1,"uid":"1_18"}  (263 ms)
+Successfully clicked on the element
+
+##### list_network_requests {"pageId":1}  (7 ms)
+## Network requests
+Showing 1-4 of 4 (Page 1 of 1).
+reqid=1 GET http://127.0.0.1:18765/index.html?q=1#ancora [200]
+reqid=2 GET http://127.0.0.1:18765/frame.html [200]
+reqid=3 GET http://127.0.0.1:18766/frame.html [200]
+reqid=4 GET http://127.0.0.1:18765/favicon.ico [404]
+
+##### get_network_request {"pageId":1,"reqid":5}  (8 ms) [isError]
+Request not found for selected page
+
+##### evaluate_script {"pageId":1,"function":"() => ({url: location.href, title: document.title})"}  (216 ms)
+Script ran on page and returned:
+```json
+{"url":"http://127.0.0.1:18765/index.html?q=1#ancora","title":"Painel Secreto — Relatório 2026"}
+```
+
+##### click {"pageId":1,"uid":"1_22"}  (93 ms)
+The element was clicked and it opened a dialog.
+# Open dialog
+alert: olá alerta.
+Call handle_dialog to handle it before continuing.
+
+##### list_pages {}  (5 ms)
+# Open dialog
+alert: olá alerta.
+Call handle_dialog to handle it before continuing.
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora) [selected]
+
+##### new_page {"url":"http://127.0.0.1:18765/semtitulo.html","background":true}  (250 ms)
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora)
+2: http://127.0.0.1:18765/semtitulo.html [selected]
+
+##### list_pages {}  (9 ms)
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora)
+2: http://127.0.0.1:18765/semtitulo.html [selected]
+
+##### new_page {"url":"http://127.0.0.1:18765/lista.html"}  (242 ms)
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora)
+2: http://127.0.0.1:18765/semtitulo.html
+3: Lista virtual (http://127.0.0.1:18765/lista.html) [selected]
+
+##### take_snapshot {"pageId":3}  (20 ms)
+## Latest page snapshot
+uid=5_0 RootWebArea "Lista virtual" url="http://127.0.0.1:18765/lista.html"
+  uid=5_1 heading "Lista virtual (10000 itens, só ~12 no DOM)" level="1"
+  uid=5_2 "Item 0"
+  uid=5_3 "Item 1"
+  uid=5_4 "Item 2"
+  uid=5_5 "Item 3"
+  uid=5_6 "Item 4"
+  uid=5_7 "Item 5"
+  uid=5_8 "Item 6"
+  uid=5_9 "Item 7"
+  uid=5_10 "Item 8"
+  uid=5_11 "Item 9"
+  uid=5_12 "Item 10"
+  uid=5_13 "Item 11"
+
+
+##### navigate_page {"pageId":3,"type":"url","url":"http://127.0.0.1:19999/"}  (273 ms)
+Unable to navigate in the selected page: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:19999/.
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora)
+2: http://127.0.0.1:18765/semtitulo.html
+3: 127.0.0.1 (chrome-error://chromewebdata/) [selected]
+
+##### list_pages {}  (8 ms)
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora)
+2: http://127.0.0.1:18765/semtitulo.html
+3: 127.0.0.1 (chrome-error://chromewebdata/) [selected]
+
+##### emulate {"pageId":1,"networkConditions":"Offline"}  (15 ms) [isError]
+# Open dialog
+alert: olá alerta.
+Call handle_dialog to handle it before continuing.
+Error: A dialog is open (alert: olá alerta).
+
+##### navigate_page {"pageId":1,"type":"reload"}  (309 ms)
+Successfully reloaded the page.
+## Pages
+1: Painel Secreto — Relatório 2026 (http://127.0.0.1:18765/index.html?q=1#ancora)
+2: http://127.0.0.1:18765/semtitulo.html
+3: 127.0.0.1 (chrome-error://chromewebdata/) [selected]
+
+##### take_screenshot {"pageId":1,"format":"jpeg","quality":40}  (141 ms)
+Took a screenshot of the current page's viewport.
+[image image/jpeg 69944b]

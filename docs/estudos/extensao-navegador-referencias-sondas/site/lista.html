@@ -1,0 +1,3 @@
+<!doctype html><html><head><title>Lista virtual</title><style>#vp{height:200px;overflow:auto;border:1px solid #888}#in{position:relative}.it{position:absolute;left:0;right:0;height:20px}</style></head><body>
+<h1>Lista virtual (10000 itens, só ~12 no DOM)</h1><div id="vp"><div id="in" style="height:200000px"></div></div>
+<script>const vp=document.getElementById('vp'),inn=document.getElementById('in');function r(){inn.innerHTML='';const s=Math.floor(vp.scrollTop/20);for(let i=s;i<s+12&&i<10000;i++){const d=document.createElement('div');d.className='it';d.style.top=i*20+'px';d.textContent='Item '+i;inn.appendChild(d)}}vp.onscroll=r;r()</script></body></html>

@@ -1,0 +1,267 @@
+navegador: Chrome/158.0.8127.18
+
+== SW da extensão
+{
+ "type": "service_worker",
+ "url": "chrome-extension://nhgfmjcoedeahipecbpedfinfbmogojm/bg.js"
+}
+
+== 1) página SEM <title>: chrome.tabs.query vs Target.getTargets vs document.title
+{
+ "tabs": [
+  {
+   "id": 1539694758,
+   "title": "about:blank",
+   "url": "about:blank",
+   "status": "complete"
+  },
+  {
+   "id": 1539694770,
+   "title": "127.0.0.1:18765/semtitulo.html",
+   "url": "http://127.0.0.1:18765/semtitulo.html",
+   "status": "complete"
+  }
+ ],
+ "targets": [
+  {
+   "title": "about:blank",
+   "url": "about:blank"
+  },
+  {
+   "title": "127.0.0.1:18765/semtitulo.html",
+   "url": "http://127.0.0.1:18765/semtitulo.html"
+  }
+ ],
+ "documentTitle": "[\"\",\"http://127.0.0.1:18765/semtitulo.html\"]",
+ "navHistory": [
+  {
+   "title": "",
+   "url": "about:blank"
+  },
+  {
+   "title": "",
+   "url": "http://127.0.0.1:18765/semtitulo.html"
+  }
+ ]
+}
+
+== 2) após history.pushState + document.title novo
+{
+ "tabs": [
+  {
+   "title": "about:blank",
+   "url": "about:blank"
+  },
+  {
+   "title": "SPA mudou o título",
+   "url": "http://127.0.0.1:18765/rota-spa"
+  }
+ ],
+ "navHistory": [
+  {
+   "title": "",
+   "url": "about:blank"
+  },
+  {
+   "title": "",
+   "url": "http://127.0.0.1:18765/semtitulo.html"
+  },
+  {
+   "title": "Painel Secreto — Relatório 2026",
+   "url": "http://127.0.0.1:18765/index.html"
+  },
+  {
+   "title": "SPA mudou o título",
+   "url": "http://127.0.0.1:18765/rota-spa"
+  }
+ ]
+}
+
+== 3) eventos webNavigation/tabs.onUpdated (resumo)
+[
+ "tabs.onUpdated | 1539694770 | {\"status\":\"loading\",\"url\":\"about:blank\"} | tab.title=about:blank | tab.url=about:blank",
+ "committed | 0 | about:blank | start_page",
+ "completed | 0 | about:blank",
+ "tabs.onUpdated | 1539694770 | {\"status\":\"complete\"} | tab.title=about:blank | tab.url=about:blank",
+ "tabs.onUpdated | 1539694770 | {\"status\":\"loading\",\"url\":\"http://127.0.0.1:18765/semtitulo.html\"} | tab.title=127.0.0.1:18765/semtitulo.html | tab.url=http://127.0.0.1:18765/semtitulo.html",
+ "committed | 0 | http://127.0.0.1:18765/semtitulo.html | typed",
+ "completed | 0 | http://127.0.0.1:18765/semtitulo.html",
+ "tabs.onUpdated | 1539694770 | {\"status\":\"complete\"} | tab.title=127.0.0.1:18765/semtitulo.html | tab.url=http://127.0.0.1:18765/semtitulo.html",
+ "tabs.onUpdated | 1539694770 | {\"status\":\"loading\",\"url\":\"http://127.0.0.1:18765/index.html\"} | tab.title=127.0.0.1:18765/index.html | tab.url=http://127.0.0.1:18765/index.html",
+ "committed | 0 | http://127.0.0.1:18765/index.html | typed",
+ "tabs.onUpdated | 1539694770 | {\"title\":\"Painel Secreto — Relatório 2026\"} | tab.title=Painel Secreto — Relatório 2026 | tab.url=http://127.0.0.1:18765/index.html",
+ "committed | 5 | http://127.0.0.1:18765/frame.html | auto_subframe",
+ "committed | 6 | http://127.0.0.1:18766/frame.html | auto_subframe",
+ "committed | 7 | about:srcdoc | auto_subframe",
+ "completed | 7 | about:srcdoc",
+ "completed | 5 | http://127.0.0.1:18765/frame.html",
+ "completed | 6 | http://127.0.0.1:18766/frame.html",
+ "completed | 0 | http://127.0.0.1:18765/index.html",
+ "tabs.onUpdated | 1539694770 | {\"status\":\"complete\"} | tab.title=Painel Secreto — Relatório 2026 | tab.url=http://127.0.0.1:18765/index.html",
+ "tabs.onUpdated | 1539694770 | {\"status\":\"loading\",\"url\":\"http://127.0.0.1:18765/rota-spa\"} | tab.title=Painel Secreto — Relatório 2026 | tab.url=http://127.0.0.1:18765/rota-spa",
+ "history | 0 | http://127.0.0.1:18765/rota-spa",
+ "tabs.onUpdated | 1539694770 | {\"status\":\"complete\"} | tab.title=Painel Secreto — Relatório 2026 | tab.url=http://127.0.0.1:18765/rota-spa",
+ "tabs.onUpdated | 1539694770 | {\"title\":\"SPA mudou o título\"} | tab.title=SPA mudou o título | tab.url=http://127.0.0.1:18765/rota-spa"
+]
+
+== 4) página de erro: tabs vs targets
+{
+ "tabs": [
+  {
+   "title": "about:blank",
+   "url": "about:blank"
+  },
+  {
+   "title": "127.0.0.1",
+   "url": "http://127.0.0.1:19999/"
+  }
+ ],
+ "targets": [
+  {
+   "title": "about:blank",
+   "url": "about:blank"
+  },
+  {
+   "title": "127.0.0.1",
+   "url": "http://127.0.0.1:19999/"
+  }
+ ]
+}
+
+== 5) amostras de chrome.tabs durante a navegação (status,title,url,pendingUrl)
+[
+ [
+  [
+   "loading",
+   "Painel Secreto — Relatório 2026",
+   "http://127.0.0.1:18765/index.html",
+   ""
+  ]
+ ],
+ [
+  [
+   "complete",
+   "Painel Secreto — Relatório 2026",
+   "http://127.0.0.1:18765/index.html",
+   ""
+  ]
+ ],
+ [
+  [
+   "complete",
+   "Painel Secreto — Relatório 2026",
+   "http://127.0.0.1:18765/index.html",
+   ""
+  ]
+ ],
+ [
+  [
+   "complete",
+   "Painel Secreto — Relatório 2026",
+   "http://127.0.0.1:18765/index.html",
+   ""
+  ]
+ ],
+ [
+  [
+   "complete",
+   "Painel Secreto — Relatório 2026",
+   "http://127.0.0.1:18765/index.html",
+   ""
+  ]
+ ],
+ [
+  [
+   "complete",
+   "Painel Secreto — Relatório 2026",
+   "http://127.0.0.1:18765/index.html",
+   ""
+  ]
+ ]
+]
+
+== 6) webNavigation.getAllFrames
+[
+ {
+  "documentId": "F3842D7DC7F32F58E5927CDA6A4AF6EC",
+  "documentLifecycle": "active",
+  "errorOccurred": false,
+  "frameId": 0,
+  "frameType": "outermost_frame",
+  "parentFrameId": -1,
+  "processId": 11,
+  "url": "http://127.0.0.1:18765/index.html"
+ },
+ {
+  "documentId": "FFD8CEC2E2EE2ED9B4D98D5408D0E069",
+  "documentLifecycle": "active",
+  "errorOccurred": false,
+  "frameId": 8,
+  "frameType": "sub_frame",
+  "parentDocumentId": "F3842D7DC7F32F58E5927CDA6A4AF6EC",
+  "parentFrameId": 0,
+  "processId": 11,
+  "url": "http://127.0.0.1:18765/frame.html"
+ },
+ {
+  "documentId": "A4C9C4AAF2F4A65CB1E84E4FFC21EA10",
+  "documentLifecycle": "active",
+  "errorOccurred": false,
+  "frameId": 9,
+  "frameType": "sub_frame",
+  "parentDocumentId": "F3842D7DC7F32F58E5927CDA6A4AF6EC",
+  "parentFrameId": 0,
+  "processId": 11,
+  "url": "http://127.0.0.1:18766/frame.html"
+ },
+ {
+  "documentId": "F8436C58BA246CF744E6D3C3AA324EB1",
+  "documentLifecycle": "active",
+  "errorOccurred": false,
+  "frameId": 10,
+  "frameType": "sub_frame",
+  "parentDocumentId": "F3842D7DC7F32F58E5927CDA6A4AF6EC",
+  "parentFrameId": 0,
+  "processId": 11,
+  "url": "about:srcdoc"
+ }
+]
+
+== 7) chrome.scripting em allFrames: título e URL por frame + shadow fechado via chrome.dom
+[
+ {
+  "frameId": 0,
+  "documentId": "F3842D7DC7F32F58E5927CDA6A4AF6EC",
+  "href": "http://127.0.0.1:18765/index.html",
+  "shadowHostFechado": {
+   "viaChromeDom": "<button>Botão no shadow FECHADO</button>",
+   "viaElementShadowRoot": false
+  },
+  "title": "Painel Secreto — Relatório 2026",
+  "top": true
+ },
+ {
+  "frameId": 8,
+  "documentId": "FFD8CEC2E2EE2ED9B4D98D5408D0E069",
+  "href": "http://127.0.0.1:18765/frame.html",
+  "shadowHostFechado": null,
+  "title": "Título do iframe",
+  "top": false
+ },
+ {
+  "frameId": 9,
+  "documentId": "A4C9C4AAF2F4A65CB1E84E4FFC21EA10",
+  "href": "http://127.0.0.1:18766/frame.html",
+  "shadowHostFechado": null,
+  "title": "Título do iframe",
+  "top": false
+ },
+ {
+  "frameId": 10,
+  "documentId": "F8436C58BA246CF744E6D3C3AA324EB1",
+  "href": "about:srcdoc",
+  "shadowHostFechado": null,
+  "title": "t-srcdoc",
+  "top": false
+ }
+]

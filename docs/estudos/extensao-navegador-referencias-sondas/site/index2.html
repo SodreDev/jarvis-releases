@@ -1,0 +1,32 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Painel Secreto — Relatório 2026</title></head>
+<body>
+<h1>Página de teste do estudo</h1>
+<p id="p1">O título desta aba NÃO é a URL. URL: /index.html?q=1#ancora</p>
+<nav><a href="/outra.html">Ir para outra</a> <a href="/semtitulo.html">Sem título</a> <a href="/lista.html">Lista virtual</a></nav>
+<form id="f" action="/enviar" method="get">
+ <label for="nome">Nome completo</label><input id="nome" name="nome" placeholder="seu nome">
+ <label for="pais">País</label><select id="pais" name="pais"><option value="br">Brasil</option><option value="pt">Portugal</option></select>
+ <label><input type="checkbox" name="ok"> Aceito</label>
+ <input type="password" name="senha" aria-label="Senha">
+ <button type="submit">Enviar formulário</button>
+</form>
+<button id="alerta" onclick="alert('olá alerta')">Abrir alerta</button>
+<button id="conf" onclick="document.getElementById('res').textContent='confirm='+confirm('certeza?')">Abrir confirm</button>
+<button id="log" onclick="console.log('LOG-clique');console.warn('AVISO-clique');console.error('ERRO-clique');setTimeout(()=>{throw new Error('exc-assincrona')},10)">Gerar logs</button>
+<button id="rede" onclick="fetch('/api/dados.json?x=1').then(r=>r.json()).then(j=>document.getElementById('res').textContent='rede '+JSON.stringify(j));fetch('/api/falha').catch(()=>{})">Chamar API</button>
+<button id="spa" onclick="history.pushState({},'','/rota-spa');document.title='SPA mudou o título'">SPA push</button>
+<button id="tardio" onclick="setTimeout(()=>{document.title='Título tardio'; document.getElementById('res').textContent='pronto-tardio'},1500)">Título tardio</button>
+<a id="pop" href="/outra.html" target="_blank">Abrir popup/nova aba</a>
+<button id="popjs" onclick="window.open('/outra.html','pj','width=400,height=300')">window.open popup</button>
+<div id="res">—</div>
+<h2>Shadow DOM</h2>
+<div id="host-aberto"></div><div id="host-fechado"></div>
+<h2>iframes</h2>
+<iframe id="mesma" title="iframe mesma origem" src="/frame.html" width="400" height="120"></iframe>
+<iframe id="cross" title="iframe outra origem" src="http://localhost:18766/frame.html" width="400" height="120"></iframe>
+<iframe id="srcdoc" title="srcdoc" srcdoc="<title>t-srcdoc</title><button>botão no srcdoc</button>" width="300" height="60"></iframe>
+<script>
+const a=document.getElementById('host-aberto').attachShadow({mode:'open'});a.innerHTML='<button>Botão no shadow ABERTO</button><input aria-label="campo shadow aberto">';
+const c=document.getElementById('host-fechado').attachShadow({mode:'closed'});c.innerHTML='<button>Botão no shadow FECHADO</button>';
+</script>
+</body></html>
