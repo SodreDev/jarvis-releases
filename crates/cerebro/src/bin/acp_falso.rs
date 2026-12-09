@@ -5,7 +5,9 @@
 //! como chegou. Marcas na fala mudam o comportamento (é um dublê de teste, não o Jarvis):
 //! - `#devagar`: um caractere por vez, 15 ms entre eles, parando no `session/cancel`;
 //! - `#morrer`: manda um pedaço e sai com código 3 no meio do turno;
-//! - `#permissao`: pede `session/request_permission` e responde `permissao:<optionId escolhido>`.
+//! - `#permissao`: pede `session/request_permission` e responde `permissao:<optionId escolhido>`;
+//! - `#neto` / `#neto-preso`: antes de responder, abre um `sleep 300` no grupo dele (o pid vai para
+//!   `ACP_FALSO_NETO`); o preso herda a saída padrão do agente.
 //!
 //! Ambiente: `ACP_FALSO_REGISTRO` (arquivo JSONL onde cada mensagem recebida é gravada com o pid),
 //! `ACP_FALSO_SYSTEM_PROMPT=1` (anuncia `sessionCapabilities.systemPrompt`), `ACP_FALSO_RESUME=1`
@@ -146,6 +148,25 @@ fn main() {
     }
 }
 
+/// Abre um `sleep 300` no grupo do agente (como um servidor MCP que ele subiria) e grava o pid em
+/// `ACP_FALSO_NETO`. Preso: o neto herda a saída padrão do agente e a segura aberta.
+fn abrir_neto(preso: bool) {
+    let mut cmd = std::process::Command::new("sleep");
+    cmd.arg("300")
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    if !preso {
+        cmd.stdout(std::process::Stdio::null());
+    }
+    let Ok(neto) = cmd.spawn() else { return };
+    if let Some(caminho) = std::env::var_os("ACP_FALSO_NETO")
+        && let Ok(mut f) = OpenOptions::new().create(true).append(true).open(caminho)
+    {
+        let _ = writeln!(f, "{}", neto.id());
+    }
+    // O `Child` sai de cena sem esperar: o neto continua vivo (quem o colhe é o init).
+}
+
 fn turno(
     saida: &Saida,
     params: &Value,
@@ -164,6 +185,9 @@ fn turno(
         .and_then(Value::as_str)
         .unwrap_or_default()
         .to_string();
+    if fala.contains("#neto") {
+        abrir_neto(fala.contains("#neto-preso"));
+    }
     let parada = if fala.contains("#morrer") {
         atualizar(saida, sessao, "vou cair");
         std::process::exit(3);

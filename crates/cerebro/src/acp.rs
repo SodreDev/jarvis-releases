@@ -402,16 +402,43 @@ impl Transporte {
             );
             tokio::spawn(async move {
                 let mut linhas = BufReader::new(saida).lines();
-                while let Ok(Some(linha)) = linhas.next_line().await {
-                    // A saída padrão do ACP é só JSON-RPC; outra coisa é ignorada.
-                    if let Ok(msg) = serde_json::from_str::<Value>(&linha) {
-                        tratar(msg, &entrada, &pendentes, &turno).await;
+                let mut status = None;
+                loop {
+                    tokio::select! {
+                        linha = linhas.next_line() => match linha {
+                            // A saída padrão do ACP é só JSON-RPC; outra coisa é ignorada.
+                            Ok(Some(linha)) => {
+                                if let Ok(msg) = serde_json::from_str::<Value>(&linha) {
+                                    tratar(msg, &entrada, &pendentes, &turno).await;
+                                }
+                            }
+                            _ => break,
+                        },
+                        // O líder saiu sem a saída fechar: um neto herdou a saída e a segura aberta.
+                        // Mata o resto do grupo e lê o que ainda estiver no cano, com prazo.
+                        s = filho.wait(), if status.is_none() => {
+                            status = Some(s);
+                            grupo.matar();
+                            while let Ok(Ok(Some(linha))) =
+                                tokio::time::timeout(ESPERA_DO_STDERR, linhas.next_line()).await
+                            {
+                                if let Ok(msg) = serde_json::from_str::<Value>(&linha) {
+                                    tratar(msg, &entrada, &pendentes, &turno).await;
+                                }
+                            }
+                            break;
+                        }
                     }
                 }
-                // Fim da saída: o agente saiu (ou fechou a saída, e não serve mais). O grupo é
-                // morto ANTES de colher o líder, para o pid dele não ter sido reusado.
-                grupo.matar();
-                let status = filho.wait().await;
+                let status = match status {
+                    Some(s) => s,
+                    None => {
+                        // Fim da saída com o líder vivo (ou ainda não colhido): o grupo é morto
+                        // ANTES de colher o líder, para o pid dele não ter sido reusado.
+                        grupo.matar();
+                        filho.wait().await
+                    }
+                };
                 let _ = tokio::time::timeout(ESPERA_DO_STDERR, leitor_de_erros).await;
                 let detalhe = trava(&motivo).take().unwrap_or_else(|| {
                     let rabo = trava(&rabo).texto();
@@ -725,6 +752,22 @@ mod testes {
             evento_da_atualizacao(&json!({ "sessionUpdate": "plan", "entries": [] })),
             None
         );
+    }
+
+    #[test]
+    fn fim_de_turno_velho_nao_tira_o_canal_do_turno_novo() {
+        let canal: SaidaDoTurno = Arc::default();
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        *trava(&canal) = Some((2, tx));
+        assert!(
+            tirar_se_for(&canal, 1).is_none(),
+            "o turno 1 levou o canal do 2"
+        );
+        assert!(trava(&canal).is_some(), "o canal do turno 2 sumiu");
+        let meu = tirar_se_for(&canal, 2).expect("o turno 2 tira o próprio canal");
+        assert!(meu.send(Evento::Texto("x".into())).is_ok());
+        assert_eq!(rx.try_recv().ok(), Some(Evento::Texto("x".into())));
+        assert!(trava(&canal).is_none());
     }
 
     #[test]

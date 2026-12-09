@@ -24,7 +24,7 @@ node --test tests/unit/navegador/*.test.mjs tests/unit/social/*.test.mjs
 O `pytest` já roda os `.mjs` da extensão por `tests/unit/navegador/test_extensao.py`; o `node --test`
 roda os mesmos arquivos direto, sem o pytest no meio.
 
-O harness novo é um workspace Cargo (Rust ≥ 1.88; job `rust` do CI):
+O harness novo é um workspace Cargo (Rust ≥ 1.92: o Tauri 2.13 pede 1.92; o `crates/cerebro` sozinho compila desde a 1.88; job `rust` do CI):
 
 ```bash
 cargo fmt --check

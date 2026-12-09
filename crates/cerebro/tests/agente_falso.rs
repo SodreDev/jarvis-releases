@@ -285,28 +285,145 @@ async fn parar_e_falar_logo_depois_nao_corta_a_fala_nova() {
     c.encerrar().await;
 }
 
-/// O Parar espera o turno acabar, mesmo quando outro Parar chegou antes.
+/// O segundo Parar espera o mesmo turno que o primeiro: quando ele volta, o fim já chegou.
 #[tokio::test]
-async fn dois_parar_ao_mesmo_tempo_esperam_o_fim_do_turno() {
+async fn segundo_parar_espera_o_fim_do_turno() {
     let b = banco();
-    let c = Acp::new(config(&b, &[]));
+    let c = std::sync::Arc::new(Acp::new(config(&b, &[])));
+    for _ in 0..5 {
+        let mut turno = c
+            .falar(&format!("#devagar {}", "z".repeat(400)))
+            .await
+            .expect("falar");
+        assert!(matches!(
+            tokio::time::timeout(PRAZO, turno.proximo()).await,
+            Ok(Some(Evento::Texto(_)))
+        ));
+        let primeiro = {
+            let c = c.clone();
+            tokio::spawn(async move { c.interromper().await })
+        };
+        tokio::time::sleep(Duration::from_millis(3)).await;
+        tokio::time::timeout(PRAZO, c.interromper())
+            .await
+            .expect("o segundo Parar não voltou")
+            .expect("segundo Parar");
+        // Sem esperar mais nada: o segundo Parar só volta depois do fim do turno.
+        let mut ultimo = None;
+        while let Some(ev) = turno.ja_chegou() {
+            ultimo = Some(ev);
+        }
+        assert_eq!(ultimo, Some(Evento::Fim(Parada::Cancelado)));
+        primeiro
+            .await
+            .expect("tarefa do primeiro Parar")
+            .expect("primeiro Parar");
+    }
+    c.encerrar().await;
+}
+
+/// Os netos que o agente abriu (pids gravados pelo agente falso).
+fn netos(caminho: &Path) -> Vec<u32> {
+    std::fs::read_to_string(caminho)
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| l.trim().parse().ok())
+        .collect()
+}
+
+/// Vivo = existe em /proc e não é zumbi.
+fn vivo(pid: u32) -> bool {
+    std::fs::read_to_string(format!("/proc/{pid}/stat"))
+        .map(|s| {
+            let estado = s.rsplit(") ").next().unwrap_or("").chars().next();
+            estado != Some('Z') && estado != Some('X')
+        })
+        .unwrap_or(false)
+}
+
+async fn esperar_morrer(pid: u32) {
+    let fim = std::time::Instant::now() + Duration::from_secs(5);
+    while vivo(pid) {
+        assert!(
+            std::time::Instant::now() < fim,
+            "o neto {pid} continuou vivo: o grupo do agente não foi morto"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
+
+fn com_neto(b: &Banco, extra: &[(&str, &str)]) -> (ConfigAcp, PathBuf) {
+    let arquivo = b.cwd.join("netos.txt");
+    let mut c = config(b, extra);
+    c.env.push((
+        "ACP_FALSO_NETO".into(),
+        arquivo.to_string_lossy().into_owned(),
+    ));
+    (c, arquivo)
+}
+
+/// (a) O agente ignora o cancelamento: no prazo, o grupo inteiro morre, neto incluído.
+#[tokio::test]
+async fn prazo_do_cancelamento_mata_o_neto() {
+    let b = banco();
+    let (mut cfg, arquivo) = com_neto(&b, &[("ACP_FALSO_SURDO", "1")]);
+    cfg.prazo_do_cancelamento = Duration::from_millis(300);
+    let c = Acp::new(cfg);
     let mut turno = c
-        .falar(&format!("#devagar {}", "z".repeat(400)))
+        .falar(&format!("#neto #devagar {}", "y".repeat(2000)))
         .await
         .expect("falar");
     assert!(matches!(
         tokio::time::timeout(PRAZO, turno.proximo()).await,
         Ok(Some(Evento::Texto(_)))
     ));
-    let (r1, r2) = tokio::join!(c.interromper(), c.interromper());
-    r1.expect("primeiro Parar");
-    r2.expect("segundo Parar");
-    // Os dois voltaram: o turno já acabou, o fim está no canal.
-    let mut ultimo = None;
-    while let Some(ev) = turno.ja_chegou() {
-        ultimo = Some(ev);
-    }
-    assert_eq!(ultimo, Some(Evento::Fim(Parada::Cancelado)));
+    let pid = netos(&arquivo)[0];
+    assert!(vivo(pid), "o neto nem subiu");
+    c.interromper().await.expect("interromper");
+    esperar_morrer(pid).await;
+    let (_, fim) = turno.ate_o_fim().await;
+    assert!(matches!(fim, Some(Evento::Caiu(_))), "{fim:?}");
+    c.encerrar().await;
+}
+
+/// (b) O agente sai sozinho no meio do turno: o neto que ele abriu não fica órfão.
+#[tokio::test]
+async fn agente_que_sai_sozinho_nao_deixa_neto() {
+    let b = banco();
+    let (cfg, arquivo) = com_neto(&b, &[]);
+    let c = Acp::new(cfg);
+    let (_, fim) = falar_ate_o_fim(&c, "#neto #morrer").await;
+    assert!(matches!(fim, Some(Evento::Caiu(_))), "{fim:?}");
+    esperar_morrer(netos(&arquivo)[0]).await;
+    c.encerrar().await;
+}
+
+/// (c) `encerrar()` fecha a entrada; o agente sai limpo e o neto vai junto.
+#[tokio::test]
+async fn encerrar_nao_deixa_neto() {
+    let b = banco();
+    let (cfg, arquivo) = com_neto(&b, &[]);
+    let c = Acp::new(cfg);
+    let (texto, _) = falar_ate_o_fim(&c, "#neto oi").await;
+    assert_eq!(texto, "#neto oi");
+    let pid = netos(&arquivo)[0];
+    assert!(vivo(pid), "o neto nem subiu");
+    c.encerrar().await;
+    esperar_morrer(pid).await;
+}
+
+/// (d) Um neto que herdou a saída do agente a segura aberta; a queda do agente aparece assim
+/// mesmo, sem esperar a próxima fala.
+#[tokio::test]
+async fn neto_preso_na_saida_nao_esconde_a_queda() {
+    let b = banco();
+    let (cfg, arquivo) = com_neto(&b, &[]);
+    let c = Acp::new(cfg);
+    let (_, fim) = falar_ate_o_fim(&c, "#neto-preso #morrer").await;
+    assert!(matches!(fim, Some(Evento::Caiu(_))), "{fim:?}");
+    esperar_morrer(netos(&arquivo)[0]).await;
+    let (texto, _) = falar_ate_o_fim(&c, "voltou?").await;
+    assert_eq!(texto, "voltou?");
     c.encerrar().await;
 }
 
